@@ -1,0 +1,40 @@
+/* 纸面背景：四角淡淡的水彩、纸纹和两个小插画，全部在地球下面一层。 */
+#map-backdrop {
+  position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+  background:
+    radial-gradient(ellipse 38% 42% at 0% 0%, rgba(246, 226, 160, .55), transparent 70%),
+    radial-gradient(ellipse 34% 40% at 100% 100%, rgba(186, 220, 228, .6), transparent 70%),
+    radial-gradient(ellipse 26% 30% at 0% 100%, rgba(240, 196, 182, .32), transparent 70%),
+    radial-gradient(ellipse 24% 28% at 100% 0%, rgba(200, 222, 186, .38), transparent 70%);
+}
+#map-backdrop::before {
+  content: ""; position: absolute; inset: 0; opacity: .08; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .27 0 0 0 0 .2 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.decor-stamp, .decor-flight { position: absolute; opacity: .42 }
+.decor-stamp {
+  left: max(22px, env(safe-area-inset-left)); bottom: max(26px, env(safe-area-inset-bottom));
+  width: clamp(120px, 13vw, 170px); transform: rotate(-9deg);
+  font-family: "Helvetica Neue", "PingFang SC", sans-serif;
+}
+.decor-flight { right: max(46px, env(safe-area-inset-right)); top: 72px; width: clamp(96px, 10vw, 150px) }
+
+/* 标题：左上角，头像小队排在它下面。 */
+#map-title {
+  position: absolute; z-index: 3; top: max(14px, env(safe-area-inset-top)); left: max(20px, env(safe-area-inset-left));
+  max-width: min(42vw, 360px); pointer-events: none; color: #2f3029;
+}
+#map-title h1 {
+  margin: 0; font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", serif;
+  font-size: clamp(20px, 2.3vw, 30px); font-weight: 700; letter-spacing: .06em; line-height: 1.15;
+  text-shadow: 0 0 6px #fffefa, 0 0 2px #fffefa;
+}
+.title-squiggle { display: block; width: 7.2em; max-width: 100%; height: 9px; margin: 2px 0 3px; font-size: clamp(20px, 2.3vw, 30px) }
+.title-squiggle path { fill: none; stroke: #f0c94f; stroke-width: 3.2; stroke-linecap: round }
+#map-title p { margin: 0; font-size: 12px; color: #66675f; letter-spacing: .04em; text-shadow: 0 0 4px #fffefa }
+#map-title ~ .map-hud .map-party { margin-top: clamp(64px, 7vw, 80px) }
+
+@media (max-width: 760px) {
+  .decor-stamp, .decor-flight { display: none }
+  #map-title p { font-size: 11px }
+}

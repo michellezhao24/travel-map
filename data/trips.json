@@ -1,0 +1,53 @@
+[
+  {
+    "id": "trip-2023-07-0d0a",
+    "year": 2023,
+    "month": 7,
+    "places": [
+      "lisbon",
+      "porto"
+    ]
+  },
+  {
+    "id": "trip-2024-02-d8e2",
+    "year": 2024,
+    "month": 2,
+    "places": [
+      "iceland"
+    ]
+  },
+  {
+    "id": "trip-2024-10-e723",
+    "year": 2024,
+    "month": 10,
+    "places": [
+      "fuji",
+      "nara"
+    ]
+  },
+  {
+    "id": "trip-2025-05-0361",
+    "year": 2025,
+    "month": 5,
+    "places": [
+      "cappadocia"
+    ]
+  },
+  {
+    "id": "trip-2025-12-f658",
+    "year": 2025,
+    "month": 12,
+    "places": [
+      "sydney",
+      "reef"
+    ]
+  },
+  {
+    "id": "trip-2026-04-94f9",
+    "year": 2026,
+    "month": 4,
+    "places": [
+      "santorini"
+    ]
+  }
+]

@@ -1,0 +1,74 @@
+#trip-open {
+  padding: 5px 10px; border: 1px solid #383730; border-radius: 12px 10px 13px 9px / 10px 13px 9px 12px;
+  background: #f4de8d; color: #35362c; font: inherit; font-size: 12px; font-weight: 500; cursor: pointer;
+}
+#trip-open:hover { transform: rotate(-1deg) }
+
+#trip-recorder {
+  --ink: #383730; --muted: #66675f; --line: #cbc9bc; --paper: #fffefa; --wash: #f7f6ef; --yellow: #f4de8d;
+  width: min(560px, calc(100vw - 24px)); max-height: min(88vh, 860px); padding: 0;
+  border: 1.5px solid var(--ink); border-radius: 16px 20px 15px 19px / 19px 15px 20px 16px;
+  background: var(--paper); color: var(--ink); font-weight: 400; overflow: auto;
+}
+#trip-recorder::backdrop { background: rgba(53, 54, 44, .28) }
+#trip-recorder h2 { margin: 0 0 4px; font-size: 18px; font-weight: 600 }
+#trip-recorder h3 { margin: 0 0 6px; font-size: 14px; font-weight: 600 }
+#trip-recorder section { margin-top: 16px }
+.trip-form { padding: 20px 20px 0 }
+.trip-close {
+  position: sticky; top: 8px; float: right; margin: 8px 8px 0 0; width: 34px; height: 34px; padding: 0;
+  border: 0; border-radius: 50%; background: transparent; color: var(--ink); font-size: 22px; line-height: 1; cursor: pointer;
+}
+.trip-close:hover { background: var(--wash) }
+.trip-hint { margin: -2px 0 8px; color: var(--muted); font-size: 12px }
+#trip-recorder input[type=search], #trip-recorder input[type=text], #trip-recorder input[type=number], #trip-recorder select {
+  min-height: 36px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px;
+  background: white; color: var(--ink); font: inherit; font-size: 14px;
+}
+#trip-recorder input[type=search] { width: 100% }
+.trip-chosen { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; padding: 0; list-style: none }
+.trip-chosen li {
+  display: inline-flex; align-items: center; gap: 2px; padding: 3px 4px 3px 10px;
+  border: 1px solid var(--ink); border-radius: 14px; background: var(--yellow); font-size: 13px;
+}
+.trip-chosen button { width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer }
+.trip-places {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 6px;
+  max-height: 228px; margin-top: 8px; padding: 2px; overflow: auto;
+}
+.trip-places button {
+  display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 3px 8px 3px 4px; text-align: left;
+  border: 1px solid var(--line); border-radius: 10px; background: white; color: var(--ink); font: inherit; font-size: 12px; cursor: pointer;
+}
+.trip-places button img { flex: none; width: 30px; height: 30px; object-fit: contain }
+.trip-places button span { overflow-wrap: anywhere }
+.trip-places button.is-visited { background: var(--wash) }
+.trip-places button[aria-pressed=true], .trip-friends button[aria-pressed=true] { border-color: var(--ink); background: var(--yellow); box-shadow: 1px 1.5px 0 var(--ink) }
+.trip-empty { grid-column: 1 / -1; margin: 6px 0; color: var(--muted); font-size: 13px }
+.trip-when { display: flex; flex-wrap: wrap; align-items: center; gap: 10px }
+.trip-when h3 { width: 100% }
+.trip-when input { width: 92px }
+.trip-me { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px }
+.trip-me input[type=text] { flex: 1; min-width: 140px }
+.trip-me input:disabled { opacity: .5 }
+.trip-friends { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px }
+.trip-friends button {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px 3px 3px;
+  border: 1px solid var(--line); border-radius: 22px; background: white; color: var(--ink); font: inherit; font-size: 13px; cursor: pointer;
+}
+.trip-friends img { width: 34px; height: 34px; border-radius: 50%; background: var(--wash) }
+.trip-form footer {
+  position: sticky; bottom: 0; display: flex; align-items: center; gap: 10px; margin: 18px -20px 0; padding: 12px 20px;
+  border-top: 1px dashed var(--line); background: var(--paper);
+}
+.trip-message { flex: 1; margin: 0; color: var(--muted); font-size: 13px }
+.trip-save {
+  min-height: 38px; padding: 8px 16px; border: 1px solid var(--ink); border-radius: 7px 9px 6px 8px / 8px 6px 8px 6px;
+  background: var(--yellow); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.trip-save:disabled { opacity: .6; cursor: progress }
+.trip-history { margin: 0 !important; padding: 16px 20px 20px; background: var(--wash) }
+.trip-history ul { margin: 0; padding: 0; list-style: none }
+.trip-history li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px dashed var(--line); font-size: 13px }
+.trip-history li button { flex: none; padding: 3px 10px; border: 1px solid var(--line); border-radius: 12px; background: white; color: var(--muted); font: inherit; font-size: 12px; cursor: pointer }
+.trip-history li button.is-armed { border-color: #b14e3b; color: #b14e3b }

@@ -1,0 +1,226 @@
+import { randomUUID, createHash } from 'node:crypto';
+import { mkdir, readFile, writeFile, rename, rm } from 'node:fs/promises';
+import { join } from 'node:path';
+import sharp from 'sharp';
+import { editAlbum } from './journal-actions.js';
+
+function invalidImage(message) { throw Object.assign(new Error(message),{status:400}); }
+
+async function writePreview(input, file) {
+  await sharp(input).resize({width:768,height:768,fit:'inside',withoutEnlargement:true})
+    .webp({quality:76}).toFile(file);
+}
+
+async function saveManifest(manifest, journal) {
+  // Also used for data/trips.json: write a temp file, then rename, so readers never see half a file.
+  const temp = manifest+'.'+randomUUID()+'.tmp';
+  try {
+    await writeFile(temp,JSON.stringify(journal,null,2)+'\n');
+    await rename(temp,manifest);
+  } finally {
+    await rm(temp,{force:true}).catch(()=>{});
+  }
+}
+
+export function journalPlugin() {
+  return {name:'local-travel-journal',async configureServer(server) {
+    const root = join(server.config.publicDir,'travel-journal');
+    const manifest = join(root,'index.json');
+    const tripsFile = join(server.config.root,'data/trips.json');
+    const catalogFile = join(server.config.root,'data/destinations.json');
+    const friendsFile = join(server.config.root,'data/friends.json');
+    const readJson = async file => JSON.parse(await readFile(file,'utf8'));
+    // Read trips from disk on every request, so trips recorded in the page work without a restart.
+    async function knownAlbum(key) {
+      const split = key.indexOf('--');
+      if (split<1) return false;
+      const trip = key.slice(0,split), place = key.slice(split+2);
+      return (await readJson(tripsFile)).some(record=>record.id===trip && record.places.includes(place));
+    }
+    // Upgrade previously uploaded photos before accepting edits to the journal.
+    const journal = JSON.parse(await readFile(manifest,'utf8'));
+    let upgraded = false;
+    for (const [place,entry] of Object.entries(journal)) {
+      for (const photo of entry.photos ?? []) {
+        if (photo.preview || !/^[\w-]+$/.test(place)) continue;
+        const filename = photo.file?.split('/').pop();
+        if (!/^[a-f\d-]{36}\.webp$/.test(filename) || photo.file !== 'travel-journal/'+place+'/'+filename) continue;
+        const preview = filename.replace('.webp','-preview.webp');
+        try {
+          await writePreview(join(root,place,filename),join(root,place,preview));
+          photo.preview = 'travel-journal/'+place+'/'+preview;
+          upgraded = true;
+        } catch (error) { server.config.logger.warn('相册预览生成失败 '+filename+' '+error.message); }
+      }
+    }
+    if (upgraded) await saveManifest(manifest,journal);
+    // This directory is excluded from Vite's watcher to keep open albums on screen.
+    // Serve generated images from disk even when they were added after Vite started.
+    server.middlewares.use(server.config.base+'travel-journal',async(req,res,next)=>{
+      if(req.method!=='GET' && req.method!=='HEAD')return next();
+      const path=(req.url ?? '').split('?')[0];
+      if(path==='/index.json'){
+        try{
+          const json=await readFile(manifest);
+          res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});
+          res.end(req.method==='HEAD'?undefined:json);
+        }catch(error){next(error);}
+        return;
+      }
+      if(!path.endsWith('.webp'))return next();
+      const match=/^\/([\w-]+)\/([a-f\d-]{36}(?:-preview)?\.webp)$/.exec(path);
+      if(!match || !await knownAlbum(match[1])){res.writeHead(404);res.end();return;}
+      try{
+        const image=await readFile(join(root,match[1],match[2]));
+        res.writeHead(200,{'Content-Type':'image/webp','Content-Length':image.length,'Cache-Control':'private, max-age=31536000, immutable'});
+        res.end(req.method==='HEAD'?undefined:image);
+      }catch(error){
+        if(error.code!=='ENOENT')return next(error);
+        res.writeHead(404);res.end();
+      }
+    });
+    // Edits use an HTTP response to update their own bubble. Asset writes must not reload other open bubbles.
+    let queue = Promise.resolve();
+    async function save(place,form) {
+      const journal = JSON.parse(await readFile(manifest,'utf8'));
+      const entry = journal[place] ??= {people:[],photos:[],comments:[],hidden:[]};
+      const action=form.get('action');
+      const id=randomUUID();
+      const created = [];
+      const obsolete = [];
+      async function imageAsset(file,edge) {
+        if (!file?.size || typeof file.arrayBuffer !== 'function') invalidImage('请选择图片');
+        let img;
+        try {
+          img = await sharp(Buffer.from(await file.arrayBuffer()),{limitInputPixels:100_000_000})
+            .autoOrient().resize({width:edge,height:edge,fit:'inside',withoutEnlargement:true})
+            .webp({quality:88}).toBuffer({resolveWithObject:true});
+        } catch {invalidImage('这张图片无法读取，请选择 JPG、PNG 或 WebP');}
+        await mkdir(join(root,place),{recursive:true});
+        const filename = join(root,place,id+'.webp');
+        created.push(filename);
+        await writeFile(filename,img.data);
+        const asset = {file:'travel-journal/'+place+'/'+id+'.webp',width:img.info.width,height:img.info.height};
+        if (action==='photo' || action==='legacy') {
+          const preview = id+'-preview.webp';
+          created.push(join(root,place,preview));
+          await writePreview(img.data,join(root,place,preview));
+          asset.preview = 'travel-journal/'+place+'/'+preview;
+        }
+        return asset;
+      }
+      try {
+        await editAlbum(place,entry,form,{
+          id,imageAsset,
+          legacyId:async(file,oldId)=>'legacy-'+createHash('sha256').update(Buffer.from(await file.arrayBuffer())).update(oldId).digest('hex'),
+          removeAsset:file=>obsolete.push(join(root,place,file.split('/').pop())),
+        });
+        await saveManifest(manifest,journal);
+      } catch (error) {
+        for (const file of created) await rm(file,{force:true}).catch(()=>{});
+        throw error;
+      }
+      for (const file of obsolete) await rm(file,{force:true}).catch(error=>server.config.logger.warn(error.message));
+      return entry;
+    }
+    server.middlewares.use('/api/travel-journal',async(req,res)=>{
+      const respond=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
+      try {
+        if (req.method!=='POST') return respond(405,{error:'请使用相册编辑按钮'});
+        const origin = new URL(req.headers.origin ?? 'about:blank');
+        if (!['localhost','127.0.0.1','[::1]'].includes(origin.hostname) || origin.host!==req.headers.host) return respond(403,{error:'请从本机项目打开'});
+        const place = (req.url ?? '').slice(1);
+        if (!await knownAlbum(place)) return respond(404,{error:'未知地点'});
+        const chunks=[];let size=0;
+        for await (const chunk of req) {
+          size+=chunk.length;
+          if (size>80*1024*1024) return respond(413,{error:'单张图片请小于 80 MB'});
+          chunks.push(chunk);
+        }
+        const form = await new Response(Buffer.concat(chunks),{headers:{'Content-Type':req.headers['content-type'] ?? ''}}).formData();
+        const result=queue.then(()=>save(place,form));
+        queue=result.catch(()=>{});
+        respond(200,await result);
+      } catch (error) { respond(error.status ?? 500,{error:error.status ? error.message : '项目写入失败，请检查文件与磁盘空间'}); }
+    });
+
+    // 记录旅行：在网页里新增或删除一趟旅行，并把选中的好友登记到每一站的相册。
+    async function addTrip(data) {
+      const year = Number(data.year), month = Number(data.month);
+      if (!Number.isInteger(year) || year<1950 || year>2100) invalidImage('请填写正确的年份');
+      if (!Number.isInteger(month) || month<1 || month>12) invalidImage('请选择月份');
+      const catalog = await readJson(catalogFile);
+      const ids = new Set(catalog.map(place=>place.id));
+      const stops = Array.isArray(data.places) ? [...new Set(data.places.map(String))] : [];
+      if (!stops.length) invalidImage('请至少选一个地点');
+      if (stops.length>20 || stops.some(id=>!ids.has(id))) invalidImage('地点已变化，请刷新页面');
+      const roster = await readJson(friendsFile).catch(()=>[]);
+      const picked = Array.isArray(data.friends) ? [...new Set(data.friends.map(String))] : [];
+      if (picked.some(name=>!roster.some(friend=>friend.name===name))) invalidImage('好友名单已变化，请刷新页面');
+      const me = String(data.me ?? '').trim().slice(0,20);
+      if (picked.includes(me)) invalidImage('你的昵称和好友重名了，换一个吧');
+      const trips = await readJson(tripsFile);
+      let id;
+      do id = 'trip-'+year+'-'+String(month).padStart(2,'0')+'-'+randomUUID().slice(0,4);
+      while (trips.some(trip=>trip.id===id));
+      const journal = await readJson(manifest);
+      for (const place of stops) {
+        const entry = journal[id+'--'+place] ??= {people:[],photos:[],comments:[],hidden:[]};
+        if (me) entry.people.push({id:randomUUID(),name:me,avatar:''});
+        for (const name of picked) {
+          const friend = roster.find(item=>item.name===name);
+          entry.people.push({id:randomUUID(),name,avatar:friend.avatar ?? '',...(friend.persona ? {persona:friend.persona} : {})});
+        }
+      }
+      // Albums first: the trips file change makes the page reload.
+      await saveManifest(manifest,journal);
+      const trip = {id,year,month,places:stops};
+      await saveManifest(tripsFile,[...trips,trip]);
+      return trip;
+    }
+    async function deleteTrip(data) {
+      const trips = await readJson(tripsFile);
+      const rest = trips.filter(trip=>trip.id!==String(data.id));
+      if (rest.length===trips.length) invalidImage('这趟旅行已经删除了');
+      // 相册移到 deleted-trips.json 存档，照片文件留在原处，需要时可以找回。
+      const journal = await readJson(manifest);
+      const archived = {};
+      for (const key of Object.keys(journal)) {
+        if (!key.startsWith(String(data.id)+'--')) continue;
+        const entry = journal[key];
+        if ((entry.photos ?? []).length || (entry.comments ?? []).length) archived[key] = entry;
+        delete journal[key];
+      }
+      if (Object.keys(archived).length) {
+        const archiveFile = join(root,'deleted-trips.json');
+        const archive = await readJson(archiveFile).catch(()=>({}));
+        archive[String(data.id)] = {trip:trips.find(trip=>trip.id===String(data.id)),albums:archived,deletedAt:new Date().toISOString()};
+        await saveManifest(archiveFile,archive);
+      }
+      await saveManifest(manifest,journal);
+      await saveManifest(tripsFile,rest);
+      return {id:String(data.id)};
+    }
+    server.middlewares.use('/api/trips',async(req,res)=>{
+      const respond=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
+      try {
+        if (req.method!=='POST') return respond(405,{error:'请使用记录旅行按钮'});
+        let origin;
+        try { origin = new URL(req.headers.origin ?? ''); } catch { return respond(403,{error:'请从本机项目打开'}); }
+        if (!['localhost','127.0.0.1','[::1]'].includes(origin.hostname) || origin.host!==req.headers.host) return respond(403,{error:'请从本机项目打开'});
+        const chunks=[];let size=0;
+        for await (const chunk of req) {
+          size+=chunk.length;
+          if (size>64*1024) return respond(413,{error:'内容过大'});
+          chunks.push(chunk);
+        }
+        let data;
+        try { data=JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { return respond(400,{error:'内容无法读取'}); }
+        const task = data.action==='delete' ? ()=>deleteTrip(data) : ()=>addTrip(data);
+        const result=queue.then(task);
+        queue=result.catch(()=>{});
+        respond(200,await result);
+      } catch (error) { respond(error.status ?? 500,{error:error.status ? error.message : '项目写入失败，请检查文件与磁盘空间'}); }
+    });
+  }};
+}

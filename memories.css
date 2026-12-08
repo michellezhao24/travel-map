@@ -1,0 +1,103 @@
+#corner-actions {
+  position: absolute; z-index: 2; right: calc(max(12px, env(safe-area-inset-right)) + 82px); bottom: max(8px, env(safe-area-inset-bottom));
+  display: flex; gap: 8px; align-items: center;
+}
+#memories-open {
+  padding: 5px 12px; border: 1px solid #383730; border-radius: 10px 13px 9px 12px / 12px 9px 13px 10px;
+  background: #fffefa; color: #35362c; font: inherit; font-size: 12px; font-weight: 500; cursor: pointer;
+}
+#memories-open:hover { background: #f7f6ef; transform: rotate(1deg) }
+
+#memories {
+  --ink: #383730; --muted: #66675f; --line: #cbc9bc; --paper: #fffefa; --wash: #f7f6ef; --yellow: #f4de8d;
+  width: min(720px, calc(100vw - 24px)); height: min(88vh, 900px); padding: 0;
+  border: 1.5px solid var(--ink); border-radius: 18px 22px 16px 20px / 20px 16px 22px 18px;
+  background: var(--paper); color: var(--ink); font-weight: 400;
+}
+#memories[open] { display: flex; flex-direction: column }
+#memories::backdrop { background: rgba(53, 54, 44, .28) }
+#memories header {
+  position: relative; display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  padding: 16px 56px 0 22px; border-bottom: 1px dashed var(--line);
+}
+#memories h2 { margin: 0 0 12px; font-size: 20px; font-weight: 600 }
+.memo-tabs { display: flex; gap: 4px }
+.memo-tabs button {
+  margin-bottom: -1px; padding: 8px 12px 10px; border: 0; border-bottom: 2px solid transparent;
+  background: none; color: var(--muted); font: inherit; font-size: 14px; cursor: pointer;
+}
+.memo-tabs button[aria-selected=true] { border-color: var(--ink); color: var(--ink); font-weight: 600 }
+.memo-close {
+  position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%;
+  background: none; color: var(--ink); font-size: 24px; line-height: 1; cursor: pointer;
+}
+.memo-close:hover { background: var(--wash) }
+.memo-panel { flex: 1; overflow: auto; padding: 16px 22px 24px }
+
+.memo-summary { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0 0 6px; padding: 12px 14px; border-radius: 12px; background: var(--wash); font-size: 13px; color: var(--muted) }
+.memo-summary b { margin-right: 3px; color: var(--ink); font-size: 20px; font-weight: 600 }
+.memo-year { margin: 20px 0 8px; font-size: 15px; font-weight: 600 }
+#memories h4 { margin: 22px 0 8px; font-size: 14px; font-weight: 600 }
+
+.memo-card {
+  display: flex; gap: 14px; margin-bottom: 10px; padding: 12px 14px;
+  border: 1px solid var(--line); border-radius: 14px 12px 15px 11px / 12px 15px 11px 14px; background: white;
+}
+.memo-card.is-friend { background: #fdfcf6 }
+.memo-date { flex: none; width: 46px; text-align: center }
+.memo-date strong { display: block; font-size: 17px; font-weight: 600 }
+.memo-date span { color: var(--muted); font-size: 11px }
+.memo-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; align-items: flex-start }
+.memo-route { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 0; padding: 0; list-style: none }
+.memo-route li { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 500 }
+.memo-route li + li::before { content: '→'; margin-right: 2px; color: var(--muted); font-weight: 400 }
+.memo-route img { width: 30px; height: 30px; object-fit: contain }
+.memo-note { margin: 0; color: #4a4b43; font-size: 13px; line-height: 1.55 }
+.memo-people { display: flex; gap: 4px }
+.memo-avatar {
+  display: inline-grid; place-items: center; flex: none; width: var(--size); height: var(--size); overflow: hidden;
+  border: 1px solid var(--line); border-radius: 50%; background: #f4ecd0; font-size: calc(var(--size) * .45);
+}
+.memo-avatar img { width: 100%; height: 100%; object-fit: cover; background: var(--wash) }
+.memo-photos { display: flex; gap: 6px; flex-wrap: wrap }
+.memo-photos img, .memo-more {
+  width: 72px; height: 72px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); background: var(--wash);
+}
+.memo-more { display: grid; place-items: center; color: var(--muted); font-size: 13px }
+.memo-comments { margin: 0; padding: 0; list-style: none; font-size: 13px; color: #4a4b43 }
+.memo-comments li { padding: 2px 0 }
+.memo-comments b { font-weight: 600; color: var(--ink) }
+.memo-show {
+  padding: 4px 12px; border: 1px solid var(--ink); border-radius: 12px; background: var(--yellow);
+  color: var(--ink); font: inherit; font-size: 12px; cursor: pointer;
+}
+.memo-empty { color: var(--muted); font-size: 13px }
+
+.memo-friends { display: flex; flex-wrap: wrap; gap: 8px }
+.memo-friends button {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 14px 3px 3px;
+  border: 1px solid var(--line); border-radius: 22px; background: white; color: var(--ink); font: inherit; font-size: 14px; cursor: pointer;
+}
+.memo-friends button[aria-pressed=true] { border-color: var(--ink); background: var(--yellow); box-shadow: 1px 1.5px 0 var(--ink) }
+.memo-profile { display: flex; gap: 14px; align-items: center; margin-top: 16px; padding: 14px; border-radius: 14px; background: var(--wash) }
+.memo-profile h3 { margin: 0; font-size: 18px; font-weight: 600 }
+.memo-profile p { margin: 4px 0 0; font-size: 13px }
+.memo-stat { color: var(--muted) }
+.memo-footnote { margin-top: 18px; color: var(--muted); font-size: 12px }
+#memories .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+
+@media (max-width: 520px) {
+  .memo-card { flex-direction: column; gap: 6px }
+  .memo-date { display: flex; gap: 6px; align-items: baseline; width: auto; text-align: left }
+  .memo-photos img, .memo-more { width: 60px; height: 60px }
+}
+
+#traces-toggle {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
+  border: 1px solid #aaa797; border-radius: 12px 10px 13px 9px / 10px 13px 9px 12px;
+  background: var(--map-paper, #fffefa); color: #66675f; font: inherit; font-size: 12px; cursor: pointer;
+}
+#traces-toggle[aria-pressed=true] { border-color: #383730; color: #35362c; font-weight: 500 }
+.trace-dots { display: inline-flex }
+.trace-dots i { width: 8px; height: 8px; margin-left: -2px; border: 1.2px solid #fff; border-radius: 50% }
+#traces-toggle[aria-pressed=false] .trace-dots { filter: grayscale(1); opacity: .5 }
