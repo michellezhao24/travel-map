@@ -5,3 +5,5 @@ dist/
 .env
 .env.*
 *.log
+data/.pending-trip.json
+

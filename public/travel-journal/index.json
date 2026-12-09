@@ -243,7 +243,10 @@
       }
     ],
     "comments": [],
-    "hidden": []
+    "hidden": [],
+    "love": {
+      "text": "热气球终生难忘"
+    }
   },
   "trip-2025-12-f658--sydney": {
     "people": [
@@ -366,6 +369,119 @@
       }
     ],
     "comments": [],
+    "hidden": [],
+    "love": {
+      "text": "心旷神怡"
+    }
+  },
+  "trip-2026-12-0bf4--kathmandu": {
+    "people": [
+      {
+        "id": "ab30792b-9372-4969-9c78-297223225cd8",
+        "name": "我",
+        "avatar": ""
+      }
+    ],
+    "photos": [
+      {
+        "id": "9924b4c7-77cf-41bc-aeeb-d039a036897e",
+        "name": "加德满都.jpg",
+        "author": "",
+        "requestId": "ffca9539-aff0-4e06-9774-d9e664cb768a",
+        "file": "travel-journal/trip-2026-12-0bf4--kathmandu/9924b4c7-77cf-41bc-aeeb-d039a036897e.webp",
+        "width": 1280,
+        "height": 850,
+        "preview": "travel-journal/trip-2026-12-0bf4--kathmandu/9924b4c7-77cf-41bc-aeeb-d039a036897e-preview.webp"
+      }
+    ],
+    "comments": [],
     "hidden": []
+  },
+  "trip-2026-12-0bf4--jakarta": {
+    "people": [
+      {
+        "id": "02a90a11-3475-422f-b6d3-e3fc1e777ffc",
+        "name": "我",
+        "avatar": ""
+      }
+    ],
+    "photos": [],
+    "comments": [],
+    "hidden": []
+  },
+  "trip-2026-12-0bf4--beijing": {
+    "people": [
+      {
+        "id": "9957c0c7-03fd-4dee-b724-a98c7d3a2ef3",
+        "name": "我",
+        "avatar": ""
+      },
+      {
+        "id": "56483e7a-903d-4ba7-aac9-20429065e102",
+        "name": "阿岚",
+        "avatar": "avatars/alan.webp",
+        "persona": "认路担当，总能找到人少的小路",
+        "requestId": "2763799c-35eb-45d7-9368-58ad4498769c"
+      }
+    ],
+    "photos": [
+      {
+        "id": "d7d76934-6397-42e9-83ea-bf028131a8fe",
+        "name": "二校门.webp",
+        "author": "",
+        "requestId": "99932bf5-a4d2-4211-b3d1-c16ae18c5aae",
+        "file": "travel-journal/trip-2026-12-0bf4--beijing/d7d76934-6397-42e9-83ea-bf028131a8fe.webp",
+        "width": 1706,
+        "height": 800,
+        "preview": "travel-journal/trip-2026-12-0bf4--beijing/d7d76934-6397-42e9-83ea-bf028131a8fe-preview.webp"
+      }
+    ],
+    "comments": [],
+    "hidden": [],
+    "love": {
+      "text": "无需多言"
+    }
+  },
+  "trip-2026-05-3f5b--yerevan": {
+    "people": [
+      {
+        "id": "ec951322-7c66-45e0-ac35-0cb85c186d6a",
+        "name": "我",
+        "avatar": ""
+      },
+      {
+        "id": "374a3852-cd8a-4f5a-b4e2-628114c76b7a",
+        "name": "小满",
+        "avatar": "avatars/xiaoman.webp",
+        "persona": "吃货担当，落地先找好吃的"
+      }
+    ],
+    "photos": [
+      {
+        "id": "ce3061e3-449e-4387-ade4-7613559dcb25",
+        "name": "9f6a0ebf3f80c23187699d0777838a60.jpg",
+        "author": "",
+        "requestId": "39f36960-595d-4442-9f88-3810a80bcf2f",
+        "file": "travel-journal/trip-2026-05-3f5b--yerevan/ce3061e3-449e-4387-ade4-7613559dcb25.webp",
+        "width": 1279,
+        "height": 1706,
+        "preview": "travel-journal/trip-2026-05-3f5b--yerevan/ce3061e3-449e-4387-ade4-7613559dcb25-preview.webp"
+      },
+      {
+        "id": "60558581-cbb5-495c-a74f-d321eaa29bc2",
+        "name": "646970b7e7e81fecf8c292757dbdb69e.jpg",
+        "author": "",
+        "requestId": "ed044892-9346-4b05-91cd-e46c8bac9f65",
+        "file": "travel-journal/trip-2026-05-3f5b--yerevan/60558581-cbb5-495c-a74f-d321eaa29bc2.webp",
+        "width": 1279,
+        "height": 1706,
+        "preview": "travel-journal/trip-2026-05-3f5b--yerevan/60558581-cbb5-495c-a74f-d321eaa29bc2-preview.webp"
+      }
+    ],
+    "comments": [],
+    "hidden": [],
+    "love": {
+      "text": "很不错"
+    }
   }
 }

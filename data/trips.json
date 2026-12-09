@@ -49,5 +49,23 @@
     "places": [
       "santorini"
     ]
+  },
+  {
+    "id": "trip-2026-12-0bf4",
+    "year": 2026,
+    "month": 12,
+    "places": [
+      "kathmandu",
+      "jakarta",
+      "beijing"
+    ]
+  },
+  {
+    "id": "trip-2026-05-3f5b",
+    "year": 2026,
+    "month": 5,
+    "places": [
+      "yerevan"
+    ]
   }
 ]

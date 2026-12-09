@@ -31,6 +31,68 @@
 .travel-actions[hidden] { display:none }
 .travel-wall-tools > output { grid-column:1/-1 }
 .travel-actions button[aria-pressed=true] .wall-ring { fill:#f5de85 }
+.travel-actions button[data-action=love].is-loved svg { color:#c94a3d }
+.travel-actions button[data-action=love].is-loved svg path { fill:#e56b5d }
+.love-banner {
+  grid-column:1/-1;margin:2px 0 0;padding:4px 9px;
+  border:1px solid #d58c82;border-radius:10px 8px 11px 7px;
+  background:#fff4f1;color:#8c3228;font-size:12px;line-height:1.4;
+}
+.love-banner[hidden] { display:none }
+.love-count { display:block;margin-top:4px;text-align:right;font-size:11px;color:#7a7467 }
+.love-count.is-over { color:#b14e3b;font-weight:600 }
+.love-replace-list { display:grid;gap:8px;margin:10px 0 }
+.love-replace-item {
+  display:flex;align-items:flex-start;justify-content:space-between;gap:10px;
+  width:100%;padding:8px 10px;text-align:left;
+  border:1px solid #cbc9bc;border-radius:10px;background:#fff;color:inherit;font:inherit;font-size:13px;cursor:pointer;
+}
+.love-replace-item strong { display:block;font-weight:600 }
+.love-replace-item small { display:block;margin-top:2px;color:#6d685d;font-size:12px }
+.love-replace-item .love-replace-tag {
+  flex:none;padding:2px 8px;border:1px solid #cbc9bc;border-radius:12px;font-size:11px;color:#6d685d;background:#f7f6ef;
+}
+.love-replace-item[aria-pressed=true] { border-color:#48423d;background:#fff8dc;box-shadow:1px 1.5px 0 #48423d }
+.love-replace-item[aria-pressed=true] .love-replace-tag { border-color:#48423d;background:#f4de8d;color:#35362c;font-weight:600 }
+.love-sheet-actions { display:flex;align-items:center;gap:10px;flex-wrap:wrap }
+.sheet-remove-love {
+  padding:7px 12px;border:1px solid #b14e3b;border-radius:8px 5px 9px 5px;
+  background:#fff4f1;color:#a53c2f;font-size:13px;cursor:pointer;
+}
+.photo-zoom-btn {
+  position:absolute;right:6px;bottom:6px;z-index:2;
+  display:grid;place-items:center;width:28px;height:28px;padding:0;
+  border:1.25px solid #383730;border-radius:9px 7px 10px 8px / 8px 10px 7px 9px;
+  background:rgba(255,254,250,.92);color:#383730;cursor:pointer;
+  box-shadow:0 1px 4px rgba(53,54,44,.18);opacity:.86;transition:opacity .15s,transform .15s;
+}
+.photo-zoom-btn:hover { opacity:1;transform:scale(1.06);background:#fff8dc }
+.photo-zoom-btn svg { width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round }
+.photo-lightbox {
+  width:min(84vw,860px);max-height:min(82vh,680px);margin:auto;padding:12px 14px 14px;
+  border:1.5px solid #383730;border-radius:14px 18px 13px 16px / 16px 13px 18px 14px;
+  background:var(--map-paper);color:#383730;box-shadow:0 14px 36px rgba(45,42,32,.24);
+  overflow:hidden;
+}
+.photo-lightbox[open] { display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px }
+.photo-lightbox::backdrop { background:rgba(53,54,44,.42) }
+.photo-lightbox header { display:flex;align-items:center;justify-content:space-between;gap:10px }
+.photo-lightbox header span { font-size:12px;color:#66675f;overflow:hidden;text-overflow:ellipsis;white-space:nowrap }
+.photo-lightbox-close {
+  width:30px;height:30px;border-radius:50%;font-size:20px;line-height:1;color:#383730;cursor:pointer;
+}
+.photo-lightbox-close:hover { background:#f3f1e7 }
+.photo-lightbox-stage {
+  position:relative;display:grid;place-items:center;min-height:180px;overflow:hidden;
+  border-radius:8px;background:#f7f6ef;
+}
+.photo-lightbox-stage img { max-width:100%;max-height:min(66vh,560px);object-fit:contain;border-radius:6px }
+.photo-lightbox footer { display:flex;align-items:center;justify-content:center;gap:12px;font-size:12px;color:#66675f }
+.photo-lightbox footer[hidden] { display:none }
+.photo-lightbox-nav {
+  padding:4px 12px;border:1px solid #cbc9bc;border-radius:12px;background:white;color:#383730;font-size:12px;cursor:pointer;
+}
+.photo-lightbox-nav:hover { border-color:#383730;background:#f4de8d }
 .travel-actions button { width:38px;height:38px }
 .travel-wall-tools + .bp-photos { margin-top:2px }
 [data-commenting] .wall-photo-select { display:block;cursor:crosshair }

@@ -1,6 +1,10 @@
 import {portable,assetUrl,readJournal,writePortableEntry} from './portable-map.js';
 import { mountPhotoLayout } from './photo-wall-layout.js';
 import { stationAlbum, portraits, portraitAvatar } from './journal-data.js';
+import { albums } from './places.js';
+import catalog from './data/destinations.json' with {type:'json'};
+import records from './data/trips.json' with {type:'json'};
+import { MAX_FAVORITES_PER_YEAR, MAX_REASON_LEN, charLength, collectOwnerFavorites } from './favorites-shared.js';
 import { photoTile } from './photo-wall-tiles.js';
 import './travel-gallery.css';
 import { photoReorder } from './photo-reorder.js';
@@ -9,6 +13,8 @@ import { nicknameTail, journalChoices, journalFileField, journalViewport, journa
 
 const base = import.meta.env.BASE_URL;
 const writable = import.meta.env.DEV || Boolean(portable);
+const canEditLove = import.meta.env.DEV && !portable;
+const placeNameById = Object.fromEntries(catalog.map(p => [p.id, p.name]));
 const ring = 'M15.6 2.9C9.9 1.2 3.8 5.2 2.8 11.3 1.5 17.2 5.7 22.8 11.6 23.3 17.4 24.2 22.9 20.2 23.3 14.1 24 8.5 20.5 3.7 15 3.1';
 const strokes = {
   trash:'M8.4 10.1L17.9 9.8M11.1 8L14.6 7.8M9.8 11.8L10.5 17.9Q13.2 18.6 16.2 17.7L16.9 11.7',
@@ -56,7 +62,7 @@ export function mountTravelGallery(dialog,scroll,gallery,requestFit) {
   dialog.classList.add('journal-ui');
   const tools=document.createElement('header');
   tools.className='travel-wall-tools';tools.dataset.wallTools='';
-  tools.innerHTML='<div class="travel-companions" role="group" aria-label="朋友们"></div><div class="travel-actions"><button data-action="person"></button><button data-action="add"></button><button data-action="comment"></button><button data-action="trash"></button></div><output role="status"></output>';
+  tools.innerHTML='<div class="travel-companions" role="group" aria-label="朋友们"></div><div class="travel-actions"><button data-action="love"></button><button data-action="person"></button><button data-action="add"></button><button data-action="comment"></button><button data-action="trash"></button></div><p class="love-banner" hidden></p><output role="status"></output>';
   scroll.prepend(tools);
   const photoViewport=journalViewport(gallery);
   journalInk(dialog);
@@ -103,12 +109,48 @@ export function mountTravelGallery(dialog,scroll,gallery,requestFit) {
     else companions.removeAttribute('tabindex');
   }
   new ResizeObserver(fitFriends).observe(companions);
-  const [personBtn,addBtn,noteBtn,trashBtn]=actions.children;
+  const [loveBtn,personBtn,addBtn,noteBtn,trashBtn]=actions.children;
+  const loveBanner=tools.querySelector('.love-banner');
   const status=tools.querySelector('output');
   const sheet=document.createElement('dialog');
   sheet.className='journal-sheet';sheet.dataset.wallTools='';
   sheet.innerHTML='<form><header><h2></h2><button type="button" class="sheet-close"></button></header><div class="sheet-body"></div><output role="status"></output><button type="submit" class="sheet-save">保存</button></form>';
   dialog.append(sheet);
+  // 单独浏览相册时的非全屏照片放大弹窗（自动回放时不显示放大按钮）。
+  const lightbox=document.createElement('dialog');
+  lightbox.className='photo-lightbox';lightbox.dataset.wallTools='';
+  lightbox.setAttribute('aria-label','放大查看照片');
+  lightbox.innerHTML='<header><span class="photo-lightbox-caption"></span><button type="button" class="photo-lightbox-close" aria-label="关闭">×</button></header><div class="photo-lightbox-stage"><img alt=""></div><footer><button type="button" class="photo-lightbox-nav" data-dir="-1">上一张</button><span class="photo-lightbox-index"></span><button type="button" class="photo-lightbox-nav" data-dir="1">下一张</button></footer>';
+  dialog.append(lightbox);
+  const lbImg=lightbox.querySelector('img');
+  const lbCaption=lightbox.querySelector('.photo-lightbox-caption');
+  const lbFooter=lightbox.querySelector('footer');
+  const lbIndex=lightbox.querySelector('.photo-lightbox-index');
+  let lbPhotos=[], lbPos=0;
+  function showLightboxPhoto(index){
+    if(!lbPhotos.length)return;
+    lbPos=(index+lbPhotos.length)%lbPhotos.length;
+    const item=lbPhotos[lbPos];
+    lbImg.src=assetUrl(item.file);
+    lbImg.alt=item.name || '旅行照片';
+    lbCaption.textContent=item.name || '旅行照片';
+    lbFooter.hidden=lbPhotos.length<=1;
+    lbIndex.textContent=`${lbPos+1} / ${lbPhotos.length}`;
+  }
+  function openLightbox(photos,index){
+    lbPhotos=photos;
+    showLightboxPhoto(index);
+    if(!lightbox.open)lightbox.showModal();
+  }
+  lightbox.querySelector('.photo-lightbox-close').onclick=()=>lightbox.close();
+  lightbox.querySelectorAll('.photo-lightbox-nav').forEach(btn=>{
+    btn.onclick=()=>showLightboxPhoto(lbPos+Number(btn.dataset.dir));
+  });
+  lightbox.addEventListener('click',event=>{if(event.target===lightbox)lightbox.close();});
+  lightbox.addEventListener('keydown',event=>{
+    if(event.key==='ArrowLeft' && lbPhotos.length>1){event.preventDefault();showLightboxPhoto(lbPos-1);}
+    if(event.key==='ArrowRight' && lbPhotos.length>1){event.preventDefault();showLightboxPhoto(lbPos+1);}
+  });
   const form=sheet.querySelector('form'), body=form.querySelector('.sheet-body'), save=form.querySelector('.sheet-save');
   const message=form.querySelector('output'), closeBtn=form.querySelector('.sheet-close');
   setIcon(closeBtn,'cancel','关闭');
@@ -172,17 +214,32 @@ export function mountTravelGallery(dialog,scroll,gallery,requestFit) {
   function controls() {
     const {mode,selected,busy,album}=current;
     const deleting=mode==='delete';
+    const loved=Boolean(current.entry?.love);
+    toolIcon(loveBtn,'love',loved?'已挚爱':'挚爱',loved?'编辑年度挚爱':'标记为年度挚爱');
+    loveBtn.setAttribute('aria-pressed',String(loved));
+    loveBtn.classList.toggle('is-loved',loved);
+    loveBtn.hidden=!canEditLove;
     toolIcon(personBtn,'person','朋友们','朋友们');
     toolIcon(addBtn,deleting?'cancel':'add',deleting?'取消':'照片',deleting?'取消删除':'添加照片');
     toolIcon(noteBtn,'comment','评论','评论模式');
     noteBtn.setAttribute('aria-pressed',String(mode==='comment'));
     toolIcon(trashBtn,deleting?'done':'trash',deleting?'确认':'删除',deleting?'删除所选照片':'删除模式');
     for (const button of actions.children) button.disabled=busy;
+    loveBtn.disabled=busy || mode==='delete';
     noteBtn.disabled=busy || !album.photos.length || mode==='delete';
     trashBtn.disabled=busy || !album.photos.length || (mode==='delete' && !selected.size);
     personBtn.disabled=busy || mode==='delete';
     companions.inert=busy;
     actions.hidden=!writable || current.playback;
+    const year=albums[current.id]?.year;
+    if(loved && year){
+      const reason=current.entry.love.text?.trim();
+      loveBanner.textContent=`♥ ${year} 年度挚爱${reason ? '：'+reason : ''}`;
+      loveBanner.hidden=false;
+    } else {
+      loveBanner.textContent='';
+      loveBanner.hidden=true;
+    }
     const addFirst=empty.querySelector('button');
     if(addFirst)addFirst.hidden=current.playback;
     status.textContent=mode==='delete'?(selected.size?'已选 '+selected.size+' 张':'选择要删除的照片'):
@@ -220,7 +277,16 @@ export function mountTravelGallery(dialog,scroll,gallery,requestFit) {
         hit.onclick=()=>{if(s.selected.has(photo.id))s.selected.delete(photo.id);else s.selected.add(photo.id);
           hit.setAttribute('aria-pressed',String(s.selected.has(photo.id)));controls();};
       } else hit.setAttribute('aria-label','评论 '+photo.name);
-      tile.append(hit);pins.attach(tile,photo,notes,s,hit);return tile;
+      tile.append(hit);pins.attach(tile,photo,notes,s,hit);
+      if(!s.playback && !s.mode){
+        const zoomBtn=document.createElement('button');
+        zoomBtn.type='button';zoomBtn.className='photo-zoom-btn';
+        zoomBtn.setAttribute('aria-label','放大查看照片');zoomBtn.title='放大查看';
+        zoomBtn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.8"/><path d="M15 15l4.6 4.6M10.5 8.2v4.6M8.2 10.5h4.6"/></svg>';
+        zoomBtn.onclick=event=>{event.stopPropagation();openLightbox(s.album.photos,index);};
+        tile.append(zoomBtn);
+      }
+      return tile;
     }));
     arrangePhotos();
     empty.hidden=s.loading || !!s.error || s.album.photos.length>0;
@@ -366,6 +432,139 @@ export function mountTravelGallery(dialog,scroll,gallery,requestFit) {
     },{keepOpen:true});
     sheet.showModal();
   }
+  async function postLove(payload) {
+    const response = await fetch(base + 'api/love', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error ?? '保存失败，请重试');
+    return data;
+  }
+  async function loveSheet() {
+    if (!canEditLove || !current) return;
+    const s = current;
+    const year = albums[s.id]?.year;
+    if (!year) return;
+    const placeId = s.id.slice(s.id.indexOf('--') + 2);
+    const placeName = placeNameById[placeId] ?? placeId;
+    let journal = {};
+    try { journal = await readJournal(); } catch {}
+    if (current !== s) return;
+
+    const currentLove = journal[s.id]?.love ?? s.entry?.love ?? null;
+    const yearOthers = collectOwnerFavorites(journal, records, catalog)
+      .filter(item => item.year === year && item.placeId !== placeId);
+    const isFull = !currentLove && yearOthers.length >= MAX_FAVORITES_PER_YEAR;
+
+    openSheet(
+      currentLove ? `${year} 年度挚爱 · ${placeName}` :
+        isFull ? `${year} 年已选满 ${MAX_FAVORITES_PER_YEAR} 个挚爱` :
+          `标记为 ${year} 年度挚爱（${yearOthers.length + 1}/${MAX_FAVORITES_PER_YEAR}）`,
+      currentLove ? '保存理由' : (isFull ? '确认替换' : '标记为年度挚爱'),
+    );
+
+    let replaceKey = '';
+    if (isFull) {
+      const tip = document.createElement('p');
+      tip.style.cssText = 'margin:8px 0 6px;font-size:13px;color:#5c574d';
+      tip.textContent = `每年最多选 ${MAX_FAVORITES_PER_YEAR} 个年度挚爱。选一个旧挚爱替换为「${placeName}」：`;
+      const listEl = document.createElement('div');
+      listEl.className = 'love-replace-list';
+      listEl.setAttribute('role', 'group');
+      listEl.setAttribute('aria-label', '选择要替换的年度挚爱');
+      for (const item of yearOthers) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'love-replace-item';
+        btn.setAttribute('aria-pressed', 'false');
+        const info = document.createElement('span');
+        const title = document.createElement('strong');
+        title.textContent = item.name;
+        const sub = document.createElement('small');
+        sub.textContent = item.reason || '（未填推荐理由）';
+        info.append(title, sub);
+        const tag = document.createElement('span');
+        tag.className = 'love-replace-tag';
+        tag.textContent = '替换它';
+        btn.append(info, tag);
+        btn.onclick = () => {
+          replaceKey = item.key;
+          for (const sibling of listEl.children) {
+            const picked = sibling === btn;
+            sibling.setAttribute('aria-pressed', String(picked));
+            sibling.querySelector('.love-replace-tag').textContent = picked ? '将替换' : '替换它';
+          }
+          updateCount();
+        };
+        listEl.append(btn);
+      }
+      body.append(tip, listEl);
+      save.disabled = true;
+    }
+
+    const label = document.createElement('label');
+    label.textContent = `推荐理由（选填，限 ${MAX_REASON_LEN} 字）`;
+    const textarea = document.createElement('textarea');
+    textarea.rows = 3;
+    textarea.placeholder = '写一句最想安利给朋友的理由，比如风景、美食或难忘瞬间…';
+    textarea.value = currentLove?.text ?? '';
+    const counter = document.createElement('span');
+    counter.className = 'love-count';
+    function updateCount() {
+      const len = charLength(textarea.value.trim());
+      counter.textContent = `${len} / ${MAX_REASON_LEN}`;
+      counter.classList.toggle('is-over', len > MAX_REASON_LEN);
+      save.disabled = len > MAX_REASON_LEN || (isFull && !replaceKey);
+    }
+    textarea.oninput = updateCount;
+    label.append(textarea, counter);
+    body.append(label);
+    updateCount();
+
+    if (currentLove) {
+      const actionsRow = document.createElement('div');
+      actionsRow.className = 'love-sheet-actions';
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.className = 'sheet-remove-love';
+      removeBtn.textContent = '取消年度挚爱';
+      removeBtn.onclick = async () => {
+        if (form.inert) return;
+        form.inert = true;
+        message.textContent = '正在取消…';
+        try {
+          const res = await postLove({ key: s.id, remove: true });
+          if (current === s) {
+            s.entry = res.entry;
+            render();
+            window.dispatchEvent(new CustomEvent('travel-favorites-saved'));
+            sheet.close();
+          }
+        } catch (error) {
+          if (current === s) message.textContent = error.message;
+        } finally {
+          if (current === s) form.inert = false;
+        }
+      };
+      actionsRow.append(removeBtn);
+      body.append(actionsRow);
+    }
+
+    submitWith(async session => {
+      const text = textarea.value.trim();
+      if (charLength(text) > MAX_REASON_LEN) throw new Error(`推荐理由最多 ${MAX_REASON_LEN} 字`);
+      if (isFull && !replaceKey) throw new Error('请先点选一个要替换的年度挚爱');
+      const res = await postLove({ key: session.id, text, ...(replaceKey ? { replaceKey } : {}) });
+      session.entry = res.entry;
+      window.dispatchEvent(new CustomEvent('travel-favorites-saved'));
+    });
+
+    sheet.showModal();
+    if (!isFull) textarea.focus();
+  }
+  loveBtn.onclick=()=>loveSheet();
   personBtn.onclick=()=>personSheet();
   noteBtn.onclick=()=>setMode(current.mode==='comment'?'':'comment');
   addBtn.onclick=()=>{if(current.mode==='delete')setMode('');else photoSheet();};
@@ -410,6 +609,6 @@ export function mountTravelGallery(dialog,scroll,gallery,requestFit) {
       } catch(error){s.error=error.message;}
       finally {if(current===s){s.loading=false;s.busy=false;render();revealNotes();if(s.error)status.textContent=s.error;}}
     },
-    closed(){hideNickname();reorder?.cancel();pins.close();if(sheet.open)sheet.close();current=null;},
+    closed(){hideNickname();reorder?.cancel();pins.close();if(sheet.open)sheet.close();if(lightbox.open)lightbox.close();current=null;},
   };
 }

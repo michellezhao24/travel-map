@@ -8,7 +8,7 @@ import { readStyle } from './style-data.js';
 import { readPublishedLayout } from './layout-data.js';
 
 export default defineConfig({
-  server: { watch: { ignored:['**/public/travel-journal/**'] } },
+  server: { watch: { ignored:['**/public/travel-journal/**','**/data/.pending-trip.json','**/data/friend-picks.json'] } },
   plugins: [portablePlugin(),journalPlugin(),{
     name: 'save-home-layout',
     configureServer(server) {

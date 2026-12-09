@@ -14,7 +14,7 @@ import './bubble-photos.css';
 import { mountHome } from './home.js';
 import { mountTripRecorder } from './trip-recorder.js';
 import { mountMemories } from './memories.js';
-import { createFriendTraces, mountTraceToggle } from './friend-traces.js';
+import { mountFavoritesCard } from './favorites-card.js';
 import { mountSiteDecor } from './site-decor.js';
 import { onStickerReady } from './sticker-outline.js';
 import landSource from './data/ne_110m_land.geojson?raw';
@@ -474,11 +474,6 @@ function paintReplay() {
   screen.clearRect(0,0,width,height);
   screen.drawImage(mapLayer,0,0,width,height);
   const weights = focusWeights, wishOpacity = 1;
-  // Friend trails fade back while one of your own trips is in focus.
-  const traceStrength = editing ? 0 : .25 + .75 * weights.overview;
-  traces.paintTrails(screen,screenPath,project,screenScale,traceStrength);
-  // Badges sit under the stickers so they never cover a place.
-  traces.paintBadges(screen,project,screenScale,traceStrength);
   homepage.paintWishes(screen,project,screenScale,wishOpacity);
   let lifting = false;
   for (const scene of scenes) if (scene.paint(screen,screenScale,weights)) lifting = true;
@@ -493,23 +488,28 @@ function paintReplay() {
 
 container.append(canvas);
 const shuttle = createShuttle();
-const traces = createFriendTraces(() => homepage.redraw());
 // Outlined stickers finish one by one; repaint at most once per frame.
 let stickerFrame = 0;
 onStickerReady(() => { stickerFrame ||= requestAnimationFrame(() => { stickerFrame = 0; homepage.redraw(); }); });
 if(!editing)mountSiteDecor(document.querySelector('main'));
-if(!editing)mountMapHud(timeline);
 const replayAlbum = editing ? null : createReplayAlbum(style,timeline);
 const homepage = mountHome(canvas, view, home, draw, () => radius, () => centerY, shuttle, paintReplay, editing,replayAlbum,syncProjection);
-// 右下角按钮：「回忆」在导出的 HTML 里也能看；「记录旅行」只在本机可编辑的网页里出现。
+if(!editing)mountMapHud(timeline, { onFocusFavorite: pick => homepage.setTransientHighlight(pick) });
+// 右下角按钮：「回忆」在导出的 HTML 里也能看；「记录旅行」与「分享挚爱」只在本机可编辑的网页里出现。
 if (!editing) {
   const actions = Object.assign(document.createElement('div'), { id: 'corner-actions' });
   document.querySelector('main').append(actions);
-  // Button order, left to right: 好友足迹 · 回忆 · 记录旅行 (then 保存地图).
-  if (!portable && import.meta.env.DEV) mountTripRecorder(actions);
-  let traceToggle;
-  mountMemories(actions, homepage, { onFriendPlace: () => traceToggle.show() });
-  traceToggle = mountTraceToggle(actions, traces);
+  // Button order, left to right: 回忆 · 记录旅行 · 分享挚爱 (then 保存地图).
+  if (!portable && import.meta.env.DEV) {
+    mountTripRecorder(actions);
+    mountFavoritesCard(actions);
+  }
+  mountMemories(actions, homepage);
+  const saveHint = Object.assign(document.createElement('p'), {
+    className: 'save-mode-hint',
+    textContent: !portable && import.meta.env.DEV ? '本机修改自动保存' : '改完请点「保存地图」下载新文件',
+  });
+  document.querySelector('main').append(saveHint);
 }
 const scenes = stickerStations.map(station => createStickers(project, homepage.redraw, station));
 const styleKey = 'open-friendship-globe.applied-style:' + import.meta.env.BASE_URL;

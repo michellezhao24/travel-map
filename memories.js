@@ -1,11 +1,11 @@
-// 「回忆」面板：回看自己的每一趟旅行，也能看看好友们去过哪里。
+// 「回忆」面板：回看自己的每一趟旅行，也能查看与好友的同行回忆及导入的好友年度挚爱。
 import catalog from './data/destinations.json' with {type:'json'};
 import records from './data/trips.json' with {type:'json'};
-import friendTrips from './data/friend-trips.json' with {type:'json'};
 import { placeLabel, trips as months } from './places.js';
 import { friends, stationAlbum } from './journal-data.js';
-import { assetUrl, readJournal } from './portable-map.js';
+import { assetUrl, readJournal, readFriendPicks } from './portable-map.js';
 import { nicknameTail } from './journal-ui.js';
+import { collectOwnerFavorites, colorForId, matchCatalogPlace } from './favorites-shared.js';
 import './memories.css';
 
 const byId = Object.fromEntries(catalog.map(place => [place.id, place]));
@@ -48,28 +48,37 @@ function tripMemory(trip, journal) {
   return { people: [...people.values()], photos, comments };
 }
 
-export function mountMemories(container, homepage, { onFriendPlace } = {}) {
+export function mountMemories(container, homepage) {
   const open = el('button', { id: 'memories-open', type: 'button', textContent: '回忆' });
   const dialog = el('dialog', { id: 'memories' });
   dialog.setAttribute('aria-label', '回忆');
   container.prepend(open);
   container.append(dialog);
 
-  // 在地图上看：关掉面板，选中那个月份（自己的旅行）或飞到第一站（好友的旅行）。
+  // 在地图上看：关掉面板，选中那个月份（自己的旅行）或瞬时高亮好友挚爱地点。
   function showMine(trip) {
     dialog.close();
     const index = months.findIndex(month => month.entries.some(entry => entry.id === trip.id));
     document.querySelectorAll('#timeline button.date')[index]?.click();
   }
-  function showPlace(id) {
+  function showFavorite(pick, friend) {
     dialog.close();
-    onFriendPlace?.();
-    if (byId[id]?.coords) homepage.focusCoords(byId[id].coords);
+    const matched = matchCatalogPlace(pick, catalog);
+    homepage.setTransientHighlight({
+      name: pick.name,
+      coords: pick.coords,
+      reason: pick.reason ?? '',
+      year: pick.year,
+      ownerName: friend.name,
+      color: friend.color || colorForId(friend.uid || friend.name),
+      art: matched?.items?.[0]?.art ?? '',
+      placeId: matched?.id ?? '',
+    });
   }
 
   const tabs = el('div', { className: 'memo-tabs', role: 'tablist' });
   const panels = {};
-  for (const [key, label] of [['mine', '我的旅行'], ['friends', '好友旅行']]) {
+  for (const [key, label] of [['mine', '我的旅行'], ['friends', '好友挚爱']]) {
     const tab = el('button', { type: 'button', role: 'tab', textContent: label });
     tab.dataset.tab = key;
     tab.onclick = () => select(key);
@@ -116,47 +125,85 @@ export function mountMemories(container, homepage, { onFriendPlace } = {}) {
     const summary = el('p', { className: 'memo-summary' },
       ...[[list.length, '趟旅行'], [visited.size, '个地点'], [regions.size, '个国家和地区'], [photoCount, '张照片']]
         .map(([count, unit]) => el('span', {}, el('b', { textContent: String(count) }), unit)));
+    const ownerPicks = collectOwnerFavorites(journal, records, catalog);
+    let ownerName = '我';
+    try { ownerName = localStorage.getItem('travel-map.my-nickname')?.trim() || '我'; } catch {}
+    const myFavsHeading = el('h4', { textContent: `我的年度挚爱${ownerPicks.length ? `（${ownerPicks.length}）` : ''}` });
+    const myFavsList = ownerPicks.length
+      ? el('div', {}, ...ownerPicks.map(pick =>
+        el('article', { className: 'memo-card is-friend' },
+          el('div', { className: 'memo-date' }, el('strong', { textContent: '♥' }), el('span', { textContent: String(pick.year) })),
+          el('div', { className: 'memo-body' },
+            el('p', { className: 'memo-note', textContent: `${pick.name}${pick.reason ? '：' + pick.reason : ''}` }),
+            el('button', {
+              type: 'button',
+              className: 'memo-show',
+              textContent: '在地图上看',
+              onclick: () => showFavorite(pick, { name: ownerName, color: '#c94a3d' }),
+            })))))
+      : el('p', { className: 'memo-empty', textContent: '还没有标记年度挚爱。点开已去过地点的相册气泡，点顶部爱心按钮即可标记（每年最多 3 个）。' });
     const years = el('div', {});
     for (const year of [...new Set(list.map(trip => trip.year))]) {
       years.append(el('h3', { className: 'memo-year', textContent: year + ' 年' }),
         ...list.filter(trip => trip.year === year).map(trip =>
           tripCard(trip, memories.get(trip.id), { mine: true, onShow: () => showMine(trip) })));
     }
-    panels.mine.replaceChildren(summary, years);
+    panels.mine.replaceChildren(summary, myFavsHeading, myFavsList, years);
   }
 
-  function drawFriends(journal) {
+  function drawFriends(journal, friendPicks) {
     const chips = el('div', { className: 'memo-friends', role: 'group' });
     chips.setAttribute('aria-label', '选择好友');
     const detail = el('div', {});
-    const together = name => [...records].sort(newestFirst)
+    const together = friendName => [...records].sort(newestFirst)
       .map(trip => ({ trip, memory: tripMemory(trip, journal) }))
-      .filter(({ memory }) => memory.people.some(person => person.name === name));
+      .filter(({ memory }) => memory.people.some(person => person.name === friendName));
+
+    // 合并内置好友（头像/人设）与导入的好友挚爱名片
+    const list = friends.map(f => ({ ...f, picks: [] }));
+    for (const item of friendPicks ?? []) {
+      if (!item?.picks?.length) continue;
+      const target = item.linkedFriend ? list.find(f => f.name === item.linkedFriend) : null;
+      if (target) {
+        target.picks = item.picks;
+        if (!target.persona && item.persona) target.persona = item.persona;
+      } else {
+        list.push({ uid: item.uid, name: item.name, avatar: '', persona: item.persona ?? '', color: item.color, picks: item.picks });
+      }
+    }
+
     function show(friend) {
-      for (const chip of chips.children) chip.setAttribute('aria-pressed', String(chip.dataset.name === friend.name));
-      const own = friendTrips.filter(trip => trip.friend === friend.name).sort(newestFirst);
+      for (const chip of chips.children) chip.setAttribute('aria-pressed', String(chip.dataset.key === friend._key));
       const shared = together(friend.name);
-      const places = new Set([...own.flatMap(trip => trip.places), ...shared.flatMap(({ trip }) => trip.places)]);
+      const picks = [...(friend.picks ?? [])].sort((a, b) => b.year - a.year);
       detail.replaceChildren(
         el('div', { className: 'memo-profile' }, avatar(friend, 64),
           el('div', {}, el('h3', { textContent: friend.name }), el('p', { textContent: friend.persona ?? '' }),
-            el('p', { className: 'memo-stat', textContent: '去过 ' + places.size + ' 个地方 · 和你一起旅行 ' + shared.length + ' 次' }))),
+            el('p', { className: 'memo-stat', textContent: `年度挚爱 ${picks.length} 个 · 和你一起旅行 ${shared.length} 次` }))),
+        el('h4', { textContent: `${friend.name} 的年度挚爱` }),
+        picks.length ? el('div', {}, ...picks.map(pick =>
+          el('article', { className: 'memo-card is-friend' },
+            el('div', { className: 'memo-date' }, el('strong', { textContent: '♥' }), el('span', { textContent: String(pick.year) })),
+            el('div', { className: 'memo-body' },
+              el('p', { className: 'memo-note', textContent: `${pick.name}${pick.reason ? '：' + pick.reason : ''}` }),
+              el('button', { type: 'button', className: 'memo-show', textContent: '在地图上看', onclick: () => showFavorite(pick, friend) })))))
+          : el('p', { className: 'memo-empty', textContent: '还没有导入 TA 的年度挚爱。点右下角「♥ 分享挚爱」即可粘贴导入好友的种草文本。' }),
         el('h4', { textContent: '和你一起' }),
         shared.length ? el('div', {}, ...shared.map(({ trip, memory }) => tripCard(trip, memory, { mine: true, onShow: () => showMine(trip) })))
           : el('p', { className: 'memo-empty', textContent: '还没有一起的旅行。记录旅行时选上 ' + friend.name + '，就会出现在这里。' }),
-        el('h4', { textContent: friend.name + ' 的旅行' }),
-        own.length ? el('div', {}, ...own.map(trip => tripCard(trip, null, { note: trip.note, onShow: () => showPlace(trip.places[0]) })))
-          : el('p', { className: 'memo-empty', textContent: '还没有记录。' }),
-        el('p', { className: 'memo-footnote', textContent: '这些是虚拟好友的示例旅行。' }));
+      );
     }
-    for (const friend of friends) {
+
+    list.forEach((friend, idx) => {
+      friend._key = friend.uid ? 'uid:' + friend.uid : 'name:' + friend.name + ':' + idx;
       const chip = el('button', { type: 'button' }, avatar(friend, 30), el('span', { textContent: friend.name }));
-      chip.dataset.name = friend.name;
+      chip.dataset.key = friend._key;
       chip.onclick = () => show(friend);
       chips.append(chip);
-    }
+    });
     panels.friends.replaceChildren(chips, detail);
-    if (friends.length) show(friends[0]);
+    const preferred = list.find(f => f.picks.length) ?? list[0];
+    if (preferred) show(preferred);
     else detail.append(el('p', { className: 'memo-empty', textContent: '还没有好友。' }));
   }
 
@@ -164,10 +211,11 @@ export function mountMemories(container, homepage, { onFriendPlace } = {}) {
     select(dialog.dataset.tab ?? 'mine');
     panels.mine.replaceChildren(el('p', { className: 'memo-empty', textContent: '正在翻相册…' }));
     dialog.showModal();
-    let journal = {};
+    let journal = {}, friendPicks = [];
     try { journal = await readJournal(); } catch { /* 没有相册也能看行程 */ }
+    try { friendPicks = await readFriendPicks(); } catch {}
     drawMine(journal);
-    drawFriends(journal);
+    drawFriends(journal, friendPicks);
   };
   tabs.addEventListener('click', event => { if (event.target.dataset.tab) dialog.dataset.tab = event.target.dataset.tab; });
 }

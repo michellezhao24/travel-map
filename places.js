@@ -13,7 +13,7 @@ const destinations = catalog.map(place=>({
     ...item,id:item.id ?? item.art.split('/').pop().split('.')[0],
   })),
 }));
-export const wishPlaces = destinations.filter(place=>!visited.has(place.id));
+export const wishPlaces = destinations.filter(place=>!visited.has(place.id) && place.tier!=='extra');
 export const places = Object.fromEntries(destinations.filter(place=>visited.has(place.id)).map(place=>[place.id,place]));
 
 const months = new Map();
