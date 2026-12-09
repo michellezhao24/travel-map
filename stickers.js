@@ -85,7 +85,8 @@ export function createStickers(project, redraw, station) {
         if (!center || !img.naturalWidth) continue;
         const [x, y, horizonAlpha] = center;
         ctx.globalAlpha = horizonAlpha * (replayStickerOpacity + (1 - replayStickerOpacity) * focus[placeId]);
-        const longEdge = screenScale * stickerLongEdge * item.scalePercent / 100;
+        const baseEdge = item.art === 'place-mark.svg' ? Math.min(stickerLongEdge * 0.56, 24) : stickerLongEdge;
+        const longEdge = screenScale * baseEdge * item.scalePercent / 100;
         const scale = (lift?.id === item.id ? liftSize : 1) * longEdge / Math.max(img.naturalWidth, img.naturalHeight);
         const w = img.naturalWidth * scale, h = img.naturalHeight * scale;
         drawOutlined(ctx, img, x, y, w, h);

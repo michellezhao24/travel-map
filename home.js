@@ -848,28 +848,27 @@ export function mountHome(canvas, view, home, draw, radius, centerY, shuttle, pa
       if (pin) {
         const [px, py, horizon] = pin;
         const accent = transientHighlight.color || '#c94a3d';
+        const alreadyShown = Boolean(
+          transientHighlight.placeId &&
+          (places[transientHighlight.placeId] || wishPlaces.some(w => w.id === transientHighlight.placeId)),
+        );
         ctx.save();
         ctx.globalAlpha = horizon;
-        const artImg = transientHighlight.art ? highlightImages.get(transientHighlight.art) : null;
-        if (artImg?.naturalWidth) {
-          const edge = 34 * screenScale;
-          const factor = edge / Math.max(artImg.naturalWidth, artImg.naturalHeight);
-          const w = artImg.naturalWidth * factor, h = artImg.naturalHeight * factor;
-          drawOutlined(ctx, artImg, px, py - edge * 0.55, w, h);
-        }
-        // 手绘红心坐标钉（无论是否有贴纸都给出清晰落点）
+        // 若该地点已在地球上常驻或已点亮，绝不重画重叠贴纸，只在原图下方打一枚精巧爱心角标；
+        // 若该地点原本隐藏（扩展城市或外部坐标），直接在对应坐标显现红心坐标钉。
+        const heartY = alreadyShown ? py + 11 * screenScale : py;
         ctx.beginPath();
-        ctx.arc(px, py, 7.5 * screenScale, 0, Math.PI * 2);
+        ctx.arc(px, heartY, 7 * screenScale, 0, Math.PI * 2);
         ctx.fillStyle = '#fffefa';
         ctx.fill();
         ctx.lineWidth = 1.6 * screenScale;
         ctx.strokeStyle = accent;
         ctx.stroke();
-        ctx.font = `600 ${Math.max(10, 10.5 * screenScale)}px sans-serif`;
+        ctx.font = `600 ${Math.max(9.5, 10 * screenScale)}px sans-serif`;
         ctx.fillStyle = '#c94a3d';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('♥', px, py + 0.5 * screenScale);
+        ctx.fillText('♥', px, heartY + 0.5 * screenScale);
 
         // 轻量手绘推荐卡片（自动避让右侧边缘）
         const title = `♥ ${transientHighlight.name}`;

@@ -243,7 +243,10 @@
       }
     ],
     "comments": [],
-    "hidden": []
+    "hidden": [],
+    "love": {
+      "text": "热气球终生难忘"
+    }
   },
   "trip-2025-12-f658--sydney": {
     "people": [
@@ -366,6 +369,70 @@
       }
     ],
     "comments": [],
+    "hidden": [],
+    "love": {
+      "text": "心旷神怡"
+    }
+  },
+  "trip-2026-12-0bf4--kathmandu": {
+    "people": [
+      {
+        "id": "ab30792b-9372-4969-9c78-297223225cd8",
+        "name": "我",
+        "avatar": ""
+      }
+    ],
+    "photos": [
+      {
+        "id": "9924b4c7-77cf-41bc-aeeb-d039a036897e",
+        "name": "加德满都.jpg",
+        "author": "",
+        "requestId": "ffca9539-aff0-4e06-9774-d9e664cb768a",
+        "file": "travel-journal/trip-2026-12-0bf4--kathmandu/9924b4c7-77cf-41bc-aeeb-d039a036897e.webp",
+        "width": 1280,
+        "height": 850,
+        "preview": "travel-journal/trip-2026-12-0bf4--kathmandu/9924b4c7-77cf-41bc-aeeb-d039a036897e-preview.webp"
+      }
+    ],
+    "comments": [],
     "hidden": []
+  },
+  "trip-2026-12-0bf4--jakarta": {
+    "people": [
+      {
+        "id": "02a90a11-3475-422f-b6d3-e3fc1e777ffc",
+        "name": "我",
+        "avatar": ""
+      }
+    ],
+    "photos": [],
+    "comments": [],
+    "hidden": []
+  },
+  "trip-2026-12-0bf4--beijing": {
+    "people": [
+      {
+        "id": "9957c0c7-03fd-4dee-b724-a98c7d3a2ef3",
+        "name": "我",
+        "avatar": ""
+      }
+    ],
+    "photos": [
+      {
+        "id": "d7d76934-6397-42e9-83ea-bf028131a8fe",
+        "name": "二校门.webp",
+        "author": "",
+        "requestId": "99932bf5-a4d2-4211-b3d1-c16ae18c5aae",
+        "file": "travel-journal/trip-2026-12-0bf4--beijing/d7d76934-6397-42e9-83ea-bf028131a8fe.webp",
+        "width": 1706,
+        "height": 800,
+        "preview": "travel-journal/trip-2026-12-0bf4--beijing/d7d76934-6397-42e9-83ea-bf028131a8fe-preview.webp"
+      }
+    ],
+    "comments": [],
+    "hidden": [],
+    "love": {
+      "text": "无需多言"
+    }
   }
 }

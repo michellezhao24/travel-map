@@ -180,12 +180,6 @@ export function journalPlugin() {
       const year = Number(data.year), month = Number(data.month);
       if (!Number.isInteger(year) || year<1950 || year>2100) invalidImage('请填写正确的年份');
       if (!Number.isInteger(month) || month<1 || month>12) invalidImage('请选择月份');
-      let day;
-      if (data.day !== undefined && data.day !== null && String(data.day).trim() !== '') {
-        day = Number(data.day);
-        const maxDay = new Date(year, month, 0).getDate();
-        if (!Number.isInteger(day) || day < 1 || day > maxDay) invalidImage(`请填写正确的日期（1~${maxDay} 日）`);
-      }
       const catalog = await readJson(catalogFile);
       const ids = new Set(catalog.map(place=>place.id));
       const stops = Array.isArray(data.places) ? [...new Set(data.places.map(String))] : [];
@@ -196,7 +190,7 @@ export function journalPlugin() {
       if (picked.some(name=>!roster.some(friend=>friend.name===name))) invalidImage('好友名单已变化，请刷新页面');
       const me = String(data.me ?? '').trim().slice(0,20);
       if (picked.includes(me)) invalidImage('你的昵称和好友重名了，换一个吧');
-      return { year, month, day, stops, roster, picked, me };
+      return { year, month, stops, roster, picked, me };
     }
     function seedStationPeople(journal, id, stops, me, picked, roster) {
       for (const place of stops) {
@@ -211,7 +205,7 @@ export function journalPlugin() {
     }
     async function addTrip(data) {
       await cleanupPending();
-      const { year, month, day, stops, roster, picked, me } = await validateTripInput(data);
+      const { year, month, stops, roster, picked, me } = await validateTripInput(data);
       const trips = await readJson(tripsFile);
       let id;
       do id = 'trip-'+year+'-'+String(month).padStart(2,'0')+'-'+randomUUID().slice(0,4);
@@ -220,13 +214,13 @@ export function journalPlugin() {
       seedStationPeople(journal, id, stops, me, picked, roster);
       // Albums first: the trips file change makes the page reload.
       await saveManifest(manifest,journal);
-      const trip = {id,year,month,...(day ? {day} : {}),places:stops};
+      const trip = {id,year,month,places:stops};
       await saveManifest(tripsFile,[...trips,trip]);
       return trip;
     }
     async function stageTrip(data) {
       await cleanupPending();
-      const { year, month, day, stops, roster, picked, me } = await validateTripInput(data);
+      const { year, month, stops, roster, picked, me } = await validateTripInput(data);
       const trips = await readJson(tripsFile);
       let id;
       do id = 'trip-'+year+'-'+String(month).padStart(2,'0')+'-'+randomUUID().slice(0,4);
@@ -234,16 +228,16 @@ export function journalPlugin() {
       const journal = await readJson(manifest);
       seedStationPeople(journal, id, stops, me, picked, roster);
       await saveManifest(manifest,journal);
-      const pending = { id, year, month, ...(day ? {day} : {}), places:stops, friends:picked, me, createdAt:new Date().toISOString() };
+      const pending = { id, year, month, places:stops, friends:picked, me, createdAt:new Date().toISOString() };
       await saveManifest(pendingFile,pending);
-      return { id, year, month, ...(day ? {day} : {}), places:stops };
+      return { id, year, month, places:stops };
     }
     async function commitTrip(data) {
       const pending = await readPending();
       const id = String(data.id ?? '');
       if (!pending || pending.id !== id) invalidImage('暂存的旅行已过期，请重新保存');
       const trips = await readJson(tripsFile);
-      const trip = { id:pending.id, year:pending.year, month:pending.month, ...(pending.day ? {day:pending.day} : {}), places:pending.places };
+      const trip = { id:pending.id, year:pending.year, month:pending.month, places:pending.places };
       if (!trips.some(item=>item.id===id)) await saveManifest(tripsFile,[...trips,trip]);
       await rm(pendingFile,{force:true}).catch(()=>{});
       return trip;
