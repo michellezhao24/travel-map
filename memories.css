@@ -92,13 +92,3 @@
   .memo-date { display: flex; gap: 6px; align-items: baseline; width: auto; text-align: left }
   .memo-photos img, .memo-more { width: 60px; height: 60px }
 }
-
-#traces-toggle {
-  display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
-  border: 1px solid #aaa797; border-radius: 12px 10px 13px 9px / 10px 13px 9px 12px;
-  background: var(--map-paper, #fffefa); color: #66675f; font: inherit; font-size: 12px; cursor: pointer;
-}
-#traces-toggle[aria-pressed=true] { border-color: #383730; color: #35362c; font-weight: 500 }
-.trace-dots { display: inline-flex }
-.trace-dots i { width: 8px; height: 8px; margin-left: -2px; border: 1.2px solid #fff; border-radius: 50% }
-#traces-toggle[aria-pressed=false] .trace-dots { filter: grayscale(1); opacity: .5 }

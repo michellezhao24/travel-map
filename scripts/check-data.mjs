@@ -4,7 +4,6 @@ import {resolve,relative,isAbsolute} from 'node:path';
 import catalog from '../data/destinations.json' with {type:'json'};
 import records from '../data/trips.json' with {type:'json'};
 import friends from '../data/friends.json' with {type:'json'};
-import friendTrips from '../data/friend-trips.json' with {type:'json'};
 import friendPicks from '../data/friend-picks.json' with {type:'json'};
 import {albums} from '../places.js';
 import {readPublishedLayout} from '../layout-data.js';
@@ -57,12 +56,6 @@ unique(friends.map(f=>f.name),'好友昵称');
 for(const f of friends){
   assert(typeof f.name==='string' && f.name.trim(),'好友缺少昵称');
   if(f.avatar)await checkArt(f.avatar);
-}
-assert(Array.isArray(friendTrips),'friend-trips.json 须为数组');
-for(const ft of friendTrips){
-  assert(friends.some(f=>f.name===ft.friend),'好友行程引用了未知好友 '+ft.friend);
-  assert(Number.isInteger(ft.year) && Number.isInteger(ft.month) && ft.month>=1 && ft.month<=12 && ft.places?.length,'好友行程日期或地点无效');
-  for(const id of ft.places)assert(catalog.some(p=>p.id===id),'好友行程引用了未知地点 '+id);
 }
 validateFriendPicksList(friendPicks);
 readPublishedLayout(layout);
