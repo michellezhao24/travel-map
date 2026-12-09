@@ -1,0 +1,94 @@
+#favorites-open {
+  padding: 5px 10px;
+  border: 1px solid #383730;
+  border-radius: 12px 10px 13px 9px / 10px 13px 9px 12px;
+  background: #fff4f1;
+  color: #8c3228;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+#favorites-open:hover { transform: rotate(1deg) }
+
+#favorites-dialog {
+  --ink: #383730; --muted: #66675f; --line: #cbc9bc; --paper: #fffefa; --wash: #f7f6ef; --yellow: #f4de8d; --heart: #c94a3d;
+  width: min(540px, calc(100vw - 24px));
+  max-height: min(86vh, 780px);
+  padding: 0;
+  border: 1.5px solid var(--ink);
+  border-radius: 16px 20px 15px 19px / 19px 15px 20px 16px;
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 400;
+  overflow: auto;
+}
+#favorites-dialog::backdrop { background: rgba(53, 54, 44, .28) }
+#favorites-dialog header {
+  position: sticky; top: 0; z-index: 2;
+  display: flex; align-items: center; gap: 10px; padding: 14px 16px 10px;
+  border-bottom: 1px dashed var(--line); background: var(--paper);
+}
+#favorites-dialog header h2 { margin: 0; font-size: 17px; font-weight: 600 }
+.fav-tabs { display: flex; gap: 6px; margin-left: auto }
+.fav-tabs button {
+  padding: 4px 11px; border: 1px solid var(--line); border-radius: 14px;
+  background: white; color: var(--muted); font: inherit; font-size: 12px; cursor: pointer;
+}
+.fav-tabs button[aria-selected=true] {
+  border-color: var(--ink); background: var(--yellow); color: var(--ink); font-weight: 600;
+}
+.fav-close {
+  width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: var(--ink); font-size: 22px; line-height: 1; cursor: pointer;
+}
+.fav-close:hover { background: var(--wash) }
+.fav-panel { padding: 16px 18px 20px }
+.fav-panel[hidden] { display: none }
+.fav-hint { margin: 0 0 12px; color: var(--muted); font-size: 12px; line-height: 1.5 }
+.fav-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px }
+.fav-row label { flex: 1; min-width: 150px; display: grid; gap: 4px; font-size: 12px; color: var(--muted) }
+#favorites-dialog input[type=text], #favorites-dialog textarea {
+  width: 100%; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px;
+  background: white; color: var(--ink); font: inherit; font-size: 13px;
+}
+.fav-uid {
+  display: inline-flex; align-items: center; gap: 6px; align-self: end; height: 34px;
+  padding: 0 10px; border: 1px dashed var(--line); border-radius: 8px; background: var(--wash);
+  font-size: 12px; color: var(--muted);
+}
+.fav-uid code { color: var(--ink); font-family: ui-monospace, monospace; font-size: 12px }
+.fav-textarea { min-height: 158px; font-family: ui-monospace, "PingFang SC", sans-serif; line-height: 1.55; resize: vertical }
+.fav-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; flex-wrap: wrap }
+.fav-btn {
+  min-height: 36px; padding: 7px 15px; border: 1px solid var(--ink);
+  border-radius: 7px 9px 6px 8px / 8px 6px 8px 6px;
+  background: var(--yellow); color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.fav-btn:disabled { opacity: .55; cursor: not-allowed }
+.fav-status { margin: 0; font-size: 12px; color: var(--muted) }
+.fav-status.is-error { color: #b14e3b }
+.fav-status.is-ok { color: #3c6b3a }
+.fav-preview {
+  margin-top: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--wash); font-size: 12px;
+}
+.fav-preview h3 { margin: 0 0 6px; font-size: 13px; font-weight: 600 }
+.fav-preview ul { margin: 4px 0 0; padding: 0; list-style: none; display: grid; gap: 4px }
+.fav-preview li { display: flex; gap: 6px; align-items: baseline }
+.fav-preview li .fav-heart { color: var(--heart); flex: none }
+.fav-conflict {
+  margin-top: 10px; padding: 8px 10px; border: 1px dashed #c94a3d; border-radius: 8px; background: #fff4f1;
+  display: grid; gap: 6px; font-size: 12px;
+}
+.fav-conflict label { display: flex; align-items: center; gap: 6px; cursor: pointer }
+.fav-imported { margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--line) }
+.fav-imported h3 { margin: 0 0 8px; font-size: 13px; font-weight: 600 }
+.fav-imported ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px }
+.fav-imported li {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; background: white; font-size: 12px;
+}
+.fav-imported li button {
+  padding: 3px 9px; border: 1px solid var(--line); border-radius: 10px; background: var(--wash); color: var(--muted); font-size: 11px; cursor: pointer;
+}
+.fav-imported li button.is-armed { border-color: #b14e3b; color: #b14e3b; background: #fff4f1 }

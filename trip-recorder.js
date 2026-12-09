@@ -128,8 +128,11 @@ export function mountTripRecorder(container) {
   meBox.onchange = () => { state.withMe = meBox.checked; meName.disabled = !meBox.checked; };
   const friendRow = el('div', { className: 'trip-friends', role: 'group', ariaLabel: '同行好友' },
     ...friends.map(friend => {
+      const icon = friend.avatar
+        ? el('img', { src: import.meta.env.BASE_URL + friend.avatar, alt: '' })
+        : el('span', { className: 'friend-initial', textContent: Array.from(friend.name.trim()).at(-1) ?? '友' });
       const button = el('button', { type: 'button', title: friend.persona ?? '' },
-        el('img', { src: import.meta.env.BASE_URL + friend.avatar, alt: '' }), el('span', { textContent: friend.name }));
+        icon, el('span', { textContent: friend.name }));
       button.setAttribute('aria-pressed', 'false');
       button.onclick = () => {
         const on = !state.friends.has(friend.name);

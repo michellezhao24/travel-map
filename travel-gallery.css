@@ -31,6 +31,34 @@
 .travel-actions[hidden] { display:none }
 .travel-wall-tools > output { grid-column:1/-1 }
 .travel-actions button[aria-pressed=true] .wall-ring { fill:#f5de85 }
+.travel-actions button[data-action=love].is-loved svg { color:#c94a3d }
+.travel-actions button[data-action=love].is-loved svg path { fill:#e56b5d }
+.love-banner {
+  grid-column:1/-1;margin:2px 0 0;padding:4px 9px;
+  border:1px solid #d58c82;border-radius:10px 8px 11px 7px;
+  background:#fff4f1;color:#8c3228;font-size:12px;line-height:1.4;
+}
+.love-banner[hidden] { display:none }
+.love-count { display:block;margin-top:4px;text-align:right;font-size:11px;color:#7a7467 }
+.love-count.is-over { color:#b14e3b;font-weight:600 }
+.love-replace-list { display:grid;gap:8px;margin:10px 0 }
+.love-replace-item {
+  display:flex;align-items:flex-start;justify-content:space-between;gap:10px;
+  width:100%;padding:8px 10px;text-align:left;
+  border:1px solid #cbc9bc;border-radius:10px;background:#fff;color:inherit;font:inherit;font-size:13px;cursor:pointer;
+}
+.love-replace-item strong { display:block;font-weight:600 }
+.love-replace-item small { display:block;margin-top:2px;color:#6d685d;font-size:12px }
+.love-replace-item .love-replace-tag {
+  flex:none;padding:2px 8px;border:1px solid #cbc9bc;border-radius:12px;font-size:11px;color:#6d685d;background:#f7f6ef;
+}
+.love-replace-item[aria-pressed=true] { border-color:#48423d;background:#fff8dc;box-shadow:1px 1.5px 0 #48423d }
+.love-replace-item[aria-pressed=true] .love-replace-tag { border-color:#48423d;background:#f4de8d;color:#35362c;font-weight:600 }
+.love-sheet-actions { display:flex;align-items:center;gap:10px;flex-wrap:wrap }
+.sheet-remove-love {
+  padding:7px 12px;border:1px solid #b14e3b;border-radius:8px 5px 9px 5px;
+  background:#fff4f1;color:#a53c2f;font-size:13px;cursor:pointer;
+}
 .travel-actions button { width:38px;height:38px }
 .travel-wall-tools + .bp-photos { margin-top:2px }
 [data-commenting] .wall-photo-select { display:block;cursor:crosshair }

@@ -80,7 +80,7 @@ export function mountHome(canvas, view, home, draw, radius, centerY, shuttle, pa
   function spin() {
     if (editing || document.hidden || reduced.matches) return;
     if (pointers.size || flight || coast || zoomReturnAt || zoomTarget !== view.zoom ||
-        playing || playbackVisible || previewPlace || coveredLabel ||
+        playing || playbackVisible || previewPlace || coveredLabel || transientHighlight ||
         document.querySelector('dialog[open], .year-trigger[aria-expanded="true"]')) {
       deferSpin();
       return;
@@ -127,6 +127,32 @@ export function mountHome(canvas, view, home, draw, radius, centerY, shuttle, pa
   const pointers = new Map();
   let tap = null, hits = [], labels = [];
   let selectedWish = null, wishArtBoxes = [];
+  let transientHighlight = null;
+  const highlightImages = new Map();
+  function clearTransientHighlight() {
+    if (!transientHighlight) return;
+    transientHighlight = null;
+    if (!selectedWish) status.textContent = '';
+    redraw();
+  }
+  function setTransientHighlight(pick) {
+    if (!pick?.coords) return;
+    if (replayAlbum && (manualVisit || playbackVisible || playing)) leaveForMap();
+    selectedWish = null;
+    transientHighlight = { ...pick };
+    if (pick.art && !highlightImages.has(pick.art)) {
+      const image = new Image();
+      image.onload = () => { outlinedSticker(image); redraw(); };
+      image.src = assetUrl(pick.art);
+      highlightImages.set(pick.art, image);
+    }
+    status.textContent = `♥ ${pick.name} · ${pick.ownerName} ${pick.year}年度挚爱${pick.reason ? '：' + pick.reason : ''}`;
+    focusCoords(pick.coords);
+    redraw();
+  }
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && transientHighlight) clearTransientHighlight();
+  });
   const wishImages = new Map();
   for (const wish of wishPlaces) {
     for (const item of wish.items) {
@@ -565,6 +591,7 @@ export function mountHome(canvas, view, home, draw, radius, centerY, shuttle, pa
       vx += weight * (dx / dt - vx);
       vy += weight * (dy / dt - vy);
     }
+    if (transientHighlight && (mode==='rotate' || Math.hypot(panTravelX,panTravelY)>4)) clearTransientHighlight();
     if (replayAlbum && (manualVisit || playbackVisible || playing) &&
         (mode==='rotate' || Math.hypot(panTravelX,panTravelY)>4 || (mode==='pinch' && Math.abs(touchPair().span-pinch.span)>4))) leaveForMap();
     movedAt = e.timeStamp;
@@ -612,10 +639,12 @@ export function mountHome(canvas, view, home, draw, radius, centerY, shuttle, pa
       const target=targetAt(x,y);
       const placeId=target?.placeId ?? target?.id;
       if (target?.wish) {
+        clearTransientHighlight();
         if (replayAlbum && (manualVisit || playbackVisible || playing)) leaveForMap();
         focusWish(target.wish,target.item);
         wishPicked?.(target.wish,target.item);
       } else if(openDetail && placeId){
+        clearTransientHighlight();
         // A sticker opens the same album, from the same label, as tapping the place name.
         const label=target.placeId ? labels.find(entry=>entry.id===placeId) : target;
         readPlace(placeId,box.left+(label?.x ?? x),box.top+(label?.y ?? y),label);
@@ -626,8 +655,9 @@ export function mountHome(canvas, view, home, draw, radius, centerY, shuttle, pa
           const distance=Math.hypot(x-h.x,y-h.y);
           return distance<best.distance ? {id:h.id,distance} : best;
         },{distance:12});
-        if (selectedWish) status.textContent = '';
+        if (selectedWish || transientHighlight) status.textContent = '';
         selectedWish = null;
+        transientHighlight = null;
         monthHighlighted = false;
         focusPlace(placeId ?? nearest.id);
       }
@@ -810,6 +840,80 @@ export function mountHome(canvas, view, home, draw, radius, centerY, shuttle, pa
         if (pin[2]>.12) wishLabel = {...selectedWish,x,y,scale:tagScale,side:1,path};
       }
     }
+    if (transientHighlight && !playbackVisible && !previewPlace) {
+      const pin = project(transientHighlight.coords);
+      if (pin) {
+        const [px, py, horizon] = pin;
+        const accent = transientHighlight.color || '#c94a3d';
+        ctx.save();
+        ctx.globalAlpha = horizon;
+        const artImg = transientHighlight.art ? highlightImages.get(transientHighlight.art) : null;
+        if (artImg?.naturalWidth) {
+          const edge = 34 * screenScale;
+          const factor = edge / Math.max(artImg.naturalWidth, artImg.naturalHeight);
+          const w = artImg.naturalWidth * factor, h = artImg.naturalHeight * factor;
+          drawOutlined(ctx, artImg, px, py - edge * 0.55, w, h);
+        }
+        // 手绘红心坐标钉（无论是否有贴纸都给出清晰落点）
+        ctx.beginPath();
+        ctx.arc(px, py, 7.5 * screenScale, 0, Math.PI * 2);
+        ctx.fillStyle = '#fffefa';
+        ctx.fill();
+        ctx.lineWidth = 1.6 * screenScale;
+        ctx.strokeStyle = accent;
+        ctx.stroke();
+        ctx.font = `600 ${Math.max(10, 10.5 * screenScale)}px sans-serif`;
+        ctx.fillStyle = '#c94a3d';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('♥', px, py + 0.5 * screenScale);
+
+        // 轻量手绘推荐卡片（自动避让右侧边缘）
+        const title = `♥ ${transientHighlight.name}`;
+        const meta = `${transientHighlight.ownerName} · ${transientHighlight.year} 年度挚爱`;
+        const reasonLines = [];
+        if (transientHighlight.reason) {
+          const chars = Array.from(transientHighlight.reason);
+          for (let i = 0; i < chars.length; i += 16) reasonLines.push(chars.slice(i, i + 16).join(''));
+        }
+        const padX = 10, padY = 7, lineH = 16;
+        ctx.font = '600 12.5px "PingFang SC", "Microsoft YaHei", sans-serif';
+        let boxW = ctx.measureText(title).width;
+        ctx.font = '400 11px "PingFang SC", "Microsoft YaHei", sans-serif';
+        boxW = Math.max(boxW, ctx.measureText(meta).width);
+        for (const line of reasonLines) boxW = Math.max(boxW, ctx.measureText(line).width);
+        boxW = Math.min(230, boxW + padX * 2);
+        const boxH = padY * 2 + 17 + 15 + reasonLines.length * lineH;
+        const flipLeft = px + 14 + boxW > canvas.clientWidth - 10;
+        const bx = clamp(flipLeft ? px - 14 - boxW : px + 14, 8, Math.max(8, canvas.clientWidth - boxW - 8));
+        const by = clamp(py - boxH / 2, 58, Math.max(58, canvas.clientHeight - boxH - 80));
+
+        ctx.shadowColor = 'rgba(53,54,44,.16)';
+        ctx.shadowBlur = 10;
+        ctx.fillStyle = '#fffefa';
+        ctx.strokeStyle = '#383730';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, boxW, boxH, 10);
+        ctx.fill();
+        ctx.shadowColor = 'transparent';
+        ctx.stroke();
+
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillStyle = '#a83a2f';
+        ctx.font = '600 12.5px "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.fillText(title, bx + padX, by + padY);
+        ctx.fillStyle = '#66675f';
+        ctx.font = '400 11px "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.fillText(meta, bx + padX, by + padY + 18);
+        ctx.fillStyle = '#35362c';
+        reasonLines.forEach((line, idx) => {
+          ctx.fillText(line, bx + padX, by + padY + 34 + idx * lineH);
+        });
+        ctx.restore();
+      }
+    }
     ctx.restore();
     if(hover)updateCursor();
   }
@@ -881,6 +985,7 @@ export function mountHome(canvas, view, home, draw, radius, centerY, shuttle, pa
     coverLabel(id) { coveredLabel = id; deferSpin(); redraw(); },
     setOpenDetail(handler) { openDetail = handler; },
     focusWish, setWishPickHandler(handler) { wishPicked = handler; },
+    setTransientHighlight, clearTransientHighlight,
     wishStyle, redraw, layoutStops, paintStops, paintWishes, focusPlace, focusCoords,
     get focusedPlaces() { return playbackVisible || monthHighlighted ? replayFocus(selected,elapsed) : null; },
     get focusedStopIndex() { return monthVisits(selected)?.indexOf(currentVisit(selected,elapsed)) ?? -1; },

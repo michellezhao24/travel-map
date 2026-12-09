@@ -14,7 +14,7 @@ const newest = (a, b) => b.year - a.year || b.month - a.month;
 export function createFriendTraces(redraw) {
   let visible = readVisible();
   const colorOf = Object.fromEntries(friends.map(friend => [friend.name, friend.color ?? '#5a5b52']));
-  const avatars = new Map(friends.map(friend => {
+  const avatars = new Map(friends.filter(friend => friend.avatar).map(friend => {
     const image = new Image();
     image.onload = redraw;
     image.src = assetUrl(friend.avatar);
@@ -80,7 +80,7 @@ export function createFriendTraces(redraw) {
       for (const { friend, place } of latest) {
         const pin = project(coords[place]);
         const image = avatars.get(friend);
-        if (!pin || !image.naturalWidth) continue;
+        if (!pin) continue;
         const [px, py, horizon] = pin;
         const slot = crowd.get(place) ?? 0;
         crowd.set(place, slot + 1);
@@ -97,10 +97,18 @@ export function createFriendTraces(redraw) {
         ctx.arc(x, y, r, 0, Math.PI * 2);
         ctx.fillStyle = '#fffefa';
         ctx.fill();
-        ctx.save();
-        ctx.clip();
-        ctx.drawImage(image, x - r, y - r, r * 2, r * 2);
-        ctx.restore();
+        if (image?.naturalWidth) {
+          ctx.save();
+          ctx.clip();
+          ctx.drawImage(image, x - r, y - r, r * 2, r * 2);
+          ctx.restore();
+        } else {
+          ctx.fillStyle = '#35362c';
+          ctx.font = `600 ${Math.max(8, 9 * scale)}px sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(Array.from(friend.trim()).at(-1) ?? '友', x, y + 0.5 * scale);
+        }
       }
       ctx.restore();
     },

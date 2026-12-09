@@ -77,8 +77,20 @@ canvas.pointer-focus:focus { outline: none }
 #timeline .date[hidden] {display:none}
 
 .map-hud { position:absolute;inset:max(16px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) auto max(18px,env(safe-area-inset-left));display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;color:#34332c; }
-.map-party { display:flex;align-items:center;gap:clamp(2px,1vw,8px); }
+.map-party {
+  display:flex;align-items:center;gap:clamp(2px,1vw,8px);
+  max-width:calc(100vw - 88px);overflow-x:auto;overflow-y:visible;
+  padding-bottom:2px;scrollbar-width:none;
+}
+.map-party::-webkit-scrollbar { display:none }
 .map-party :is(.friend-avatar,.friend-initial) { display:block;object-fit:contain;width:clamp(29px,8.2vw,43px);height:clamp(29px,8.2vw,43px); }
+.map-party .party-portrait { position:relative; }
+.party-fav-dot {
+  position:absolute;right:-2px;bottom:-2px;width:15px;height:15px;
+  display:grid;place-items:center;border-radius:50%;
+  background:#fff4f1;border:1px solid #c94a3d;color:#c94a3d;
+  font-style:normal;font-size:9px;line-height:1;
+}
 .map-hud svg { width:clamp(24px,6vw,34px);height:auto; }
 .map-hud svg path { stroke:currentColor;stroke-width:1.35;stroke-linejoin:round; }
 .map-hud svg text { fill:currentColor;font:italic 12px sans-serif; }
@@ -89,11 +101,30 @@ canvas.pointer-focus:focus { outline: none }
 .party-profile summary::-webkit-details-marker { display:none }
 .party-profile summary:focus-visible { outline:1px dashed currentColor;outline-offset:2px }
 .party-persona {
-  position:absolute;top:calc(100% + 8px);left:0;z-index:1;
-  display:grid;gap:3px;width:max-content;min-width:66px;max-width:min(140px,32vw);overflow-wrap:anywhere;
+  position:absolute;top:calc(100% + 8px);left:0;z-index:4;
+  display:grid;gap:4px;width:max-content;min-width:66px;max-width:min(160px,38vw);overflow-wrap:anywhere;
   padding:8px 12px;background:var(--map-paper);border:1.25px solid currentColor;
   border-radius:10px 13px 9px 12px / 12px 8px 13px 9px;font-size:12px;line-height:1.35;
+  box-shadow:0 4px 14px rgba(53,54,44,.12);
 }
+.party-persona.has-favorites {
+  width:min(256px,72vw);max-width:min(268px,76vw);max-height:min(62vh,380px);overflow:auto;
+}
+.party-trait { color:#5d5a50 }
+.party-favorites { margin-top:4px;padding-top:6px;border-top:1px dashed #cbc9bc;display:grid;gap:5px }
+.party-fav-heading { font-size:11px;font-weight:600;color:#b23f33;letter-spacing:.02em }
+.party-fav-year summary { font-size:11px;color:#66675f;cursor:pointer;padding:2px 0;list-style:none }
+.party-fav-year summary::-webkit-details-marker { display:none }
+.party-fav-year summary::before { content:'▸ ';opacity:.7 }
+.party-fav-year[open] summary::before { content:'▾ ';opacity:.7 }
+.party-fav-year ul { margin:4px 0 2px;padding:0;list-style:none;display:grid;gap:4px }
+.party-fav-item {
+  display:grid;gap:2px;width:100%;padding:5px 7px;text-align:left;
+  border:1px solid #dddad0;border-radius:8px;background:#f9f7ef;color:#35362c;font-size:12px;
+}
+.party-fav-item:hover { border-color:#383730;background:#fff4dc }
+.party-fav-item strong { color:#a83a2f;font-weight:600 }
+.party-fav-item span { font-size:11px;color:#5c584e;line-height:1.35 }
 /* Keep the pointer inside the profile while it crosses the gap below the avatar. */
 .party-profile[open]::after { content:"";position:absolute;top:100%;left:0;width:100%;height:9px }
 .party-persona::before {

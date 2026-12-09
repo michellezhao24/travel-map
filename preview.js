@@ -14,6 +14,7 @@ import './bubble-photos.css';
 import { mountHome } from './home.js';
 import { mountTripRecorder } from './trip-recorder.js';
 import { mountMemories } from './memories.js';
+import { mountFavoritesCard } from './favorites-card.js';
 import { createFriendTraces, mountTraceToggle } from './friend-traces.js';
 import { mountSiteDecor } from './site-decor.js';
 import { onStickerReady } from './sticker-outline.js';
@@ -498,15 +499,18 @@ const traces = createFriendTraces(() => homepage.redraw());
 let stickerFrame = 0;
 onStickerReady(() => { stickerFrame ||= requestAnimationFrame(() => { stickerFrame = 0; homepage.redraw(); }); });
 if(!editing)mountSiteDecor(document.querySelector('main'));
-if(!editing)mountMapHud(timeline);
 const replayAlbum = editing ? null : createReplayAlbum(style,timeline);
 const homepage = mountHome(canvas, view, home, draw, () => radius, () => centerY, shuttle, paintReplay, editing,replayAlbum,syncProjection);
-// 右下角按钮：「回忆」在导出的 HTML 里也能看；「记录旅行」只在本机可编辑的网页里出现。
+if(!editing)mountMapHud(timeline, { onFocusFavorite: pick => homepage.setTransientHighlight(pick) });
+// 右下角按钮：「回忆」在导出的 HTML 里也能看；「记录旅行」与「挚爱名片」只在本机可编辑的网页里出现。
 if (!editing) {
   const actions = Object.assign(document.createElement('div'), { id: 'corner-actions' });
   document.querySelector('main').append(actions);
-  // Button order, left to right: 好友足迹 · 回忆 · 记录旅行 (then 保存地图).
-  if (!portable && import.meta.env.DEV) mountTripRecorder(actions);
+  // Button order, left to right: 好友足迹 · 回忆 · 记录旅行 · 挚爱名片 (then 保存地图).
+  if (!portable && import.meta.env.DEV) {
+    mountTripRecorder(actions);
+    mountFavoritesCard(actions);
+  }
   let traceToggle;
   mountMemories(actions, homepage, { onFriendPlace: () => traceToggle.show() });
   traceToggle = mountTraceToggle(actions, traces);

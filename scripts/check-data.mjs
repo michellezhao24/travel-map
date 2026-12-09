@@ -5,9 +5,11 @@ import catalog from '../data/destinations.json' with {type:'json'};
 import records from '../data/trips.json' with {type:'json'};
 import friends from '../data/friends.json' with {type:'json'};
 import friendTrips from '../data/friend-trips.json' with {type:'json'};
+import friendPicks from '../data/friend-picks.json' with {type:'json'};
 import {albums} from '../places.js';
 import {readPublishedLayout} from '../layout-data.js';
 import layout from '../home-layout.json' with {type:'json'};
+import {MAX_FAVORITES_PER_YEAR,MAX_REASON_LEN,charLength,validateFriendPicksList} from '../favorites-shared.js';
 
 const root=resolve(import.meta.dirname,'../public');
 const slug=/^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -62,8 +64,10 @@ for(const ft of friendTrips){
   assert(Number.isInteger(ft.year) && Number.isInteger(ft.month) && ft.month>=1 && ft.month<=12 && ft.places?.length,'好友行程日期或地点无效');
   for(const id of ft.places)assert(catalog.some(p=>p.id===id),'好友行程引用了未知地点 '+id);
 }
+validateFriendPicksList(friendPicks);
 readPublishedLayout(layout);
 const journal=JSON.parse(await readFile(resolve(root,'travel-journal/index.json'),'utf8'));
+const loveByYear=new Map();
 for(const [key,entry] of Object.entries(journal)){
   assert(Object.hasOwn(albums,key),'相册找不到对应的旅行地点 '+key);
   for(const photo of entry.photos){
@@ -71,5 +75,15 @@ for(const [key,entry] of Object.entries(journal)){
     if(photo.preview)await checkArt(photo.preview);
   }
   for(const person of entry.people)if(person.avatar)await checkArt(person.avatar);
+  if(entry.love){
+    assert(typeof entry.love==='object' && typeof (entry.love.text ?? '')==='string','年度挚爱格式无效 '+key);
+    assert(charLength(entry.love.text ?? '')<=MAX_REASON_LEN,`年度挚爱理由超过 ${MAX_REASON_LEN} 字 `+key);
+    const year=albums[key].year;
+    const placeId=key.slice(key.indexOf('--')+2);
+    const set=loveByYear.get(year) ?? new Set();
+    set.add(placeId);
+    assert(set.size<=MAX_FAVORITES_PER_YEAR,`${year} 年年度挚爱超过 ${MAX_FAVORITES_PER_YEAR} 个`);
+    loveByYear.set(year,set);
+  }
 }
-console.log(`通过：${corePlaces.length} 个常驻地点 + ${extraPlaces.length} 个扩展城市，${records.length} 趟旅行，${Object.keys(journal).length} 份相册记录`);
+console.log(`通过：${corePlaces.length} 个常驻地点 + ${extraPlaces.length} 个扩展城市，${records.length} 趟旅行，${Object.keys(journal).length} 份相册记录，${friendPicks.length} 份好友名片`);

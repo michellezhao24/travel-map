@@ -1,4 +1,5 @@
 import { editAlbum } from './journal-actions.js';
+import initialFriendPicks from './data/friend-picks.json' with {type:'json'};
 
 const dataNode=document.querySelector('#travel-state');
 export const portable=dataNode ? JSON.parse(dataNode.textContent) : null;
@@ -17,6 +18,16 @@ export async function readJournal() {
   const response=await fetch(import.meta.env.BASE_URL+'travel-journal/index.json',{cache:'no-store'});
   if(!response.ok)throw Error('相册加载失败');
   return response.json();
+}
+export async function readFriendPicks() {
+  if(portable)return Array.isArray(portable.friendPicks) ? portable.friendPicks : [];
+  if(import.meta.env.DEV){
+    try{
+      const response=await fetch(import.meta.env.BASE_URL+'api/friend-picks',{cache:'no-store'});
+      if(response.ok)return response.json();
+    }catch{}
+  }
+  return Array.isArray(initialFriendPicks) ? initialFriendPicks : [];
 }
 
 function markChanged() {
