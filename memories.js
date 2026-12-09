@@ -5,7 +5,7 @@ import { placeLabel, trips as months } from './places.js';
 import { friends, stationAlbum } from './journal-data.js';
 import { assetUrl, readJournal, readFriendPicks } from './portable-map.js';
 import { nicknameTail } from './journal-ui.js';
-import { colorForId, matchCatalogPlace } from './favorites-shared.js';
+import { collectOwnerFavorites, colorForId, matchCatalogPlace } from './favorites-shared.js';
 import './memories.css';
 
 const byId = Object.fromEntries(catalog.map(place => [place.id, place]));
@@ -125,13 +125,30 @@ export function mountMemories(container, homepage) {
     const summary = el('p', { className: 'memo-summary' },
       ...[[list.length, '趟旅行'], [visited.size, '个地点'], [regions.size, '个国家和地区'], [photoCount, '张照片']]
         .map(([count, unit]) => el('span', {}, el('b', { textContent: String(count) }), unit)));
+    const ownerPicks = collectOwnerFavorites(journal, records, catalog);
+    let ownerName = '我';
+    try { ownerName = localStorage.getItem('travel-map.my-nickname')?.trim() || '我'; } catch {}
+    const myFavsHeading = el('h4', { textContent: `我的年度挚爱${ownerPicks.length ? `（${ownerPicks.length}）` : ''}` });
+    const myFavsList = ownerPicks.length
+      ? el('div', {}, ...ownerPicks.map(pick =>
+        el('article', { className: 'memo-card is-friend' },
+          el('div', { className: 'memo-date' }, el('strong', { textContent: '♥' }), el('span', { textContent: String(pick.year) })),
+          el('div', { className: 'memo-body' },
+            el('p', { className: 'memo-note', textContent: `${pick.name}${pick.reason ? '：' + pick.reason : ''}` }),
+            el('button', {
+              type: 'button',
+              className: 'memo-show',
+              textContent: '在地图上看',
+              onclick: () => showFavorite(pick, { name: ownerName, color: '#c94a3d' }),
+            })))))
+      : el('p', { className: 'memo-empty', textContent: '还没有标记年度挚爱。点开已去过地点的相册气泡，点顶部爱心按钮即可标记（每年最多 3 个）。' });
     const years = el('div', {});
     for (const year of [...new Set(list.map(trip => trip.year))]) {
       years.append(el('h3', { className: 'memo-year', textContent: year + ' 年' }),
         ...list.filter(trip => trip.year === year).map(trip =>
           tripCard(trip, memories.get(trip.id), { mine: true, onShow: () => showMine(trip) })));
     }
-    panels.mine.replaceChildren(summary, years);
+    panels.mine.replaceChildren(summary, myFavsHeading, myFavsList, years);
   }
 
   function drawFriends(journal, friendPicks) {
