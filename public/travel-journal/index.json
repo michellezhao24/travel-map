@@ -441,5 +441,47 @@
     "love": {
       "text": "无需多言"
     }
+  },
+  "trip-2026-05-3f5b--yerevan": {
+    "people": [
+      {
+        "id": "ec951322-7c66-45e0-ac35-0cb85c186d6a",
+        "name": "我",
+        "avatar": ""
+      },
+      {
+        "id": "374a3852-cd8a-4f5a-b4e2-628114c76b7a",
+        "name": "小满",
+        "avatar": "avatars/xiaoman.webp",
+        "persona": "吃货担当，落地先找好吃的"
+      }
+    ],
+    "photos": [
+      {
+        "id": "ce3061e3-449e-4387-ade4-7613559dcb25",
+        "name": "9f6a0ebf3f80c23187699d0777838a60.jpg",
+        "author": "",
+        "requestId": "39f36960-595d-4442-9f88-3810a80bcf2f",
+        "file": "travel-journal/trip-2026-05-3f5b--yerevan/ce3061e3-449e-4387-ade4-7613559dcb25.webp",
+        "width": 1279,
+        "height": 1706,
+        "preview": "travel-journal/trip-2026-05-3f5b--yerevan/ce3061e3-449e-4387-ade4-7613559dcb25-preview.webp"
+      },
+      {
+        "id": "60558581-cbb5-495c-a74f-d321eaa29bc2",
+        "name": "646970b7e7e81fecf8c292757dbdb69e.jpg",
+        "author": "",
+        "requestId": "ed044892-9346-4b05-91cd-e46c8bac9f65",
+        "file": "travel-journal/trip-2026-05-3f5b--yerevan/60558581-cbb5-495c-a74f-d321eaa29bc2.webp",
+        "width": 1279,
+        "height": 1706,
+        "preview": "travel-journal/trip-2026-05-3f5b--yerevan/60558581-cbb5-495c-a74f-d321eaa29bc2-preview.webp"
+      }
+    ],
+    "comments": [],
+    "hidden": [],
+    "love": {
+      "text": "很不错"
+    }
   }
 }

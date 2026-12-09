@@ -59,5 +59,13 @@
       "jakarta",
       "beijing"
     ]
+  },
+  {
+    "id": "trip-2026-05-3f5b",
+    "year": 2026,
+    "month": 5,
+    "places": [
+      "yerevan"
+    ]
   }
 ]
