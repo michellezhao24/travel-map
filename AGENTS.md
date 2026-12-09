@@ -33,6 +33,6 @@
 2. **数据校验同步**：如果新增了数据文件或字段，必须在 `scripts/check-data.mjs` 中补上对应校验。
 3. **文档同步更新**（确保下一位组员和他的 AI 助手能无缝接力）：
    - 在 `docs/` 下新建本轮设计说明：`docs/ITERATION_<N>_DESIGN.md`（写清做了什么、为什么这么设计、有哪些有意不做的取舍）。
-   - 更新 `docs/PROJECT_CONTEXT.md` 中的迭代记录。
-   - 更新根目录 `README.md` 中的迭代功能表。
+   - 更新 `docs/PROJECT_CONTEXT.md` 中的迭代记录，并更新根目录 `README.md` 中的 `历次迭代记录`。
+   - **严禁覆盖或删减前序版本记录**：更新 `README.md` 和 `docs/PROJECT_CONTEXT.md` 时，必须完整保留 V1、V2 等前序组员相对原作者的增量改动，只做增量追加。
 4. **提交与合并**：按功能拆成清晰的 commit，推送个人分支到 GitHub 并提 Pull Request，经组员确认合入 `main` 后再交棒给下一位同学。
