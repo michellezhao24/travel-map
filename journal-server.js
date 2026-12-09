@@ -27,15 +27,19 @@ export function journalPlugin() {
     const root = join(server.config.publicDir,'travel-journal');
     const manifest = join(root,'index.json');
     const tripsFile = join(server.config.root,'data/trips.json');
+    const pendingFile = join(server.config.root,'data/.pending-trip.json');
     const catalogFile = join(server.config.root,'data/destinations.json');
     const friendsFile = join(server.config.root,'data/friends.json');
     const readJson = async file => JSON.parse(await readFile(file,'utf8'));
-    // Read trips from disk on every request, so trips recorded in the page work without a restart.
+    const readPending = () => readJson(pendingFile).catch(() => null);
+    // Read trips (and any staged pending trip) from disk on every request, so uploads work before commit.
     async function knownAlbum(key) {
       const split = key.indexOf('--');
       if (split<1) return false;
       const trip = key.slice(0,split), place = key.slice(split+2);
-      return (await readJson(tripsFile)).some(record=>record.id===trip && record.places.includes(place));
+      if ((await readJson(tripsFile)).some(record=>record.id===trip && record.places.includes(place))) return true;
+      const pending = await readPending();
+      return Boolean(pending && pending.id===trip && Array.isArray(pending.places) && pending.places.includes(place));
     }
     // Upgrade previously uploaded photos before accepting edits to the journal.
     const journal = JSON.parse(await readFile(manifest,'utf8'));
@@ -144,8 +148,8 @@ export function journalPlugin() {
       } catch (error) { respond(error.status ?? 500,{error:error.status ? error.message : '项目写入失败，请检查文件与磁盘空间'}); }
     });
 
-    // 记录旅行：在网页里新增或删除一趟旅行，并把选中的好友登记到每一站的相册。
-    async function addTrip(data) {
+    // 记录旅行：支持直接保存，或 stage → 逐张上传照片 → commit（避免写 trips.json 触发刷新打断上传）。
+    async function validateTripInput(data) {
       const year = Number(data.year), month = Number(data.month);
       if (!Number.isInteger(year) || year<1950 || year>2100) invalidImage('请填写正确的年份');
       if (!Number.isInteger(month) || month<1 || month>12) invalidImage('请选择月份');
@@ -159,23 +163,76 @@ export function journalPlugin() {
       if (picked.some(name=>!roster.some(friend=>friend.name===name))) invalidImage('好友名单已变化，请刷新页面');
       const me = String(data.me ?? '').trim().slice(0,20);
       if (picked.includes(me)) invalidImage('你的昵称和好友重名了，换一个吧');
+      return { year, month, stops, roster, picked, me };
+    }
+    function seedStationPeople(journal, id, stops, me, picked, roster) {
+      for (const place of stops) {
+        const entry = journal[id+'--'+place] ??= {people:[],photos:[],comments:[],hidden:[]};
+        if (me && !entry.people.some(p=>p.name===me)) entry.people.push({id:randomUUID(),name:me,avatar:''});
+        for (const name of picked) {
+          if (entry.people.some(p=>p.name===name)) continue;
+          const friend = roster.find(item=>item.name===name);
+          entry.people.push({id:randomUUID(),name,avatar:friend.avatar ?? '',...(friend.persona ? {persona:friend.persona} : {})});
+        }
+      }
+    }
+    async function cleanupPending() {
+      const pending = await readPending();
+      if (!pending?.id) return;
+      const trips = await readJson(tripsFile).catch(()=>[]);
+      // Only remove albums if this pending trip was never committed.
+      if (!trips.some(trip=>trip.id===pending.id)) {
+        const journal = await readJson(manifest).catch(()=>null);
+        let changed = false;
+        if (journal) {
+          for (const key of Object.keys(journal)) {
+            if (!key.startsWith(pending.id+'--')) continue;
+            delete journal[key];
+            changed = true;
+            await rm(join(root,key),{recursive:true,force:true}).catch(()=>{});
+          }
+          if (changed) await saveManifest(manifest,journal);
+        }
+      }
+      await rm(pendingFile,{force:true}).catch(()=>{});
+    }
+    async function addTrip(data) {
+      await cleanupPending();
+      const { year, month, stops, roster, picked, me } = await validateTripInput(data);
       const trips = await readJson(tripsFile);
       let id;
       do id = 'trip-'+year+'-'+String(month).padStart(2,'0')+'-'+randomUUID().slice(0,4);
       while (trips.some(trip=>trip.id===id));
       const journal = await readJson(manifest);
-      for (const place of stops) {
-        const entry = journal[id+'--'+place] ??= {people:[],photos:[],comments:[],hidden:[]};
-        if (me) entry.people.push({id:randomUUID(),name:me,avatar:''});
-        for (const name of picked) {
-          const friend = roster.find(item=>item.name===name);
-          entry.people.push({id:randomUUID(),name,avatar:friend.avatar ?? '',...(friend.persona ? {persona:friend.persona} : {})});
-        }
-      }
+      seedStationPeople(journal, id, stops, me, picked, roster);
       // Albums first: the trips file change makes the page reload.
       await saveManifest(manifest,journal);
       const trip = {id,year,month,places:stops};
       await saveManifest(tripsFile,[...trips,trip]);
+      return trip;
+    }
+    async function stageTrip(data) {
+      await cleanupPending();
+      const { year, month, stops, roster, picked, me } = await validateTripInput(data);
+      const trips = await readJson(tripsFile);
+      let id;
+      do id = 'trip-'+year+'-'+String(month).padStart(2,'0')+'-'+randomUUID().slice(0,4);
+      while (trips.some(trip=>trip.id===id));
+      const journal = await readJson(manifest);
+      seedStationPeople(journal, id, stops, me, picked, roster);
+      await saveManifest(manifest,journal);
+      const pending = { id, year, month, places:stops, friends:picked, me, createdAt:new Date().toISOString() };
+      await saveManifest(pendingFile,pending);
+      return { id, year, month, places:stops };
+    }
+    async function commitTrip(data) {
+      const pending = await readPending();
+      const id = String(data.id ?? '');
+      if (!pending || pending.id !== id) invalidImage('暂存的旅行已过期，请重新保存');
+      const trips = await readJson(tripsFile);
+      const trip = { id:pending.id, year:pending.year, month:pending.month, places:pending.places };
+      if (!trips.some(item=>item.id===id)) await saveManifest(tripsFile,[...trips,trip]);
+      await rm(pendingFile,{force:true}).catch(()=>{});
       return trip;
     }
     async function deleteTrip(data) {
@@ -188,7 +245,7 @@ export function journalPlugin() {
       for (const key of Object.keys(journal)) {
         if (!key.startsWith(String(data.id)+'--')) continue;
         const entry = journal[key];
-        if ((entry.photos ?? []).length || (entry.comments ?? []).length) archived[key] = entry;
+        if ((entry.photos ?? []).length || (entry.comments ?? []).length || entry.love) archived[key] = entry;
         delete journal[key];
       }
       if (Object.keys(archived).length) {
@@ -216,7 +273,12 @@ export function journalPlugin() {
         }
         let data;
         try { data=JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { return respond(400,{error:'内容无法读取'}); }
-        const task = data.action==='delete' ? ()=>deleteTrip(data) : ()=>addTrip(data);
+        let task;
+        if (data.action==='delete') task = ()=>deleteTrip(data);
+        else if (data.action==='stage') task = ()=>stageTrip(data);
+        else if (data.action==='commit') task = ()=>commitTrip(data);
+        else if (data.action==='abort') task = async()=>{ await cleanupPending(); return {ok:true}; };
+        else task = ()=>addTrip(data);
         const result=queue.then(task);
         queue=result.catch(()=>{});
         respond(200,await result);
