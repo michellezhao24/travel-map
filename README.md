@@ -24,14 +24,16 @@ npm run dev      # 启动本机地图
 | --- | --- |
 | `data/trips.json` | 每趟旅行：去了哪里、哪年几月 |
 | `public/travel-journal/` | 每个地点的相册：照片、同行者、留言 |
-| `data/destinations.json` | 地图上全部地点和贴纸 |
+| `data/destinations.json` | 地图上全部地点和贴纸（79 个常驻全球地标 + 223 个默认隐藏城市级预设 `tier:"extra"`） |
 | `data/friends.json` | 好友名单（名字、头像、人设、足迹颜色） |
 | `data/friend-trips.json` | 好友自己的旅行（目前是虚拟示例） |
+| `data/friend-picks.json` | 导入的好友年度挚爱名片（仓库默认空数组 `[]`） |
 | `data/site.json` | 页面标题和副标题 |
 | `globe-style.json` | 地球配色，也可以在 ?edit=1 里调 |
 
 ## 我们加的功能
 
+### 一版迭代
 | 文件 | 功能 |
 | --- | --- |
 | `trip-recorder.js/.css` | 右下角「记录旅行」：在网页里新增或删除旅行（只在本机运行时出现） |
@@ -42,6 +44,15 @@ npm run dev      # 启动本机地图
 | `sticker-outline.js` | 贴纸的白色描边 |
 | `preview.js` 里的 `drawTerrain` 等 | 地貌配色（沙漠、山脉、冰川、浅海） |
 | `data/ne_terrain.geojson` | 地貌区域数据，来自 Natural Earth（公有领域） |
+
+### 二版迭代（详情见 `docs/PROJECT_CONTEXT.md` 与 `docs/ITERATION_2_DESIGN.md`）
+| 文件 | 功能 |
+| --- | --- |
+| `trip-recorder.js/.css` & `journal-server.js` | 「记录旅行」内嵌单框切站传照片（后端 `stage → 上传 → commit` 避开写文件刷新中断，支持失败重试与 HEIC 拦截） |
+| `data/destinations.json` & `places.js` | 扩充 223 个城市级默认隐藏预设（中国及全球热门城市，支持中文/拼音搜索；点亮即显现，删除自动收起），升级 `check-data.mjs` 校验 |
+| `travel-gallery.js/.css` & `journal-ui.js` | 相册气泡新增「年度挚爱」爱心按钮（本机主人可改、离线 HTML 只读；每年限 3 站，满额支持一键原子替换，选填 ≤50 字理由） |
+| `favorites-shared.js` & `favorites-card.js/.css` | 右下角「挚爱名片」纯文本导入/导出（v1 可读文本协议、UID 本地生成不入库、重名新建/合并二选一、三端共享安全校验） |
+| `map-hud.js` & `home.js` | 左上角头像保留悬停并支持点击固定展开，按年份展示年度挚爱；点击具体地点平滑飞到地球并瞬时高亮显示，点空白或 Esc 恢复隐藏 |
 
 ## 一起改的方式
 
