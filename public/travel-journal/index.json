@@ -415,6 +415,13 @@
         "id": "9957c0c7-03fd-4dee-b724-a98c7d3a2ef3",
         "name": "我",
         "avatar": ""
+      },
+      {
+        "id": "56483e7a-903d-4ba7-aac9-20429065e102",
+        "name": "阿岚",
+        "avatar": "avatars/alan.webp",
+        "persona": "认路担当，总能找到人少的小路",
+        "requestId": "2763799c-35eb-45d7-9368-58ad4498769c"
       }
     ],
     "photos": [
