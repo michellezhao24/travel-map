@@ -64,9 +64,9 @@ export function mountTripRecorder(container) {
   const close = el('button', { type: 'button', className: 'trip-close', ariaLabel: '关闭', textContent: '×' });
   close.onclick = () => { if (!state.busy) dialog.close(); };
 
-  // 地点
+  // 地点：默认仅展示 79 个常驻精选（及已选站点），输入中文/拼音搜索时命中扩展的 200+ 城市级预设。
   const chosen = el('ol', { className: 'trip-chosen' });
-  const search = el('input', { type: 'search', placeholder: '搜地名，例如 奈良、巴黎', autocomplete: 'off' });
+  const search = el('input', { type: 'search', placeholder: '搜城市名或拼音，例如 成都、大理、京都、paris', autocomplete: 'off' });
   const list = el('div', { className: 'trip-places', role: 'group', ariaLabel: '可选地点' });
   const visited = new Set(records.flatMap(trip => trip.places));
   function syncPhotoStops() {
@@ -90,13 +90,17 @@ export function mountTripRecorder(container) {
   }
   function drawPlaces() {
     const query = search.value.trim().toLowerCase();
-    list.replaceChildren(...catalog.filter(place => !query || searchText(place).includes(query)).map(place => {
+    const matched = catalog.filter(place => {
+      if (query) return searchText(place).includes(query);
+      return place.tier !== 'extra' || state.stops.includes(place.id);
+    });
+    list.replaceChildren(...matched.map(place => {
       const on = state.stops.includes(place.id);
       const button = el('button', { type: 'button', className: visited.has(place.id) ? 'is-visited' : '' },
         el('img', { src: import.meta.env.BASE_URL + (place.items[0]?.art ?? 'place-mark.svg'), alt: '', loading: 'lazy' }),
         el('span', { textContent: placeLabel(place) }));
       button.setAttribute('aria-pressed', String(on));
-      button.title = visited.has(place.id) ? '去过，可再记一次' : '还没去过';
+      button.title = visited.has(place.id) ? '去过，可再记一次' : (place.tier === 'extra' ? '扩展城市（点亮后将在地图显现）' : '还没去过');
       button.onclick = () => {
         if (on) state.stops = state.stops.filter(id => id !== place.id);
         else state.stops.push(place.id);
@@ -104,7 +108,12 @@ export function mountTripRecorder(container) {
       };
       return button;
     }));
-    if (!list.children.length) list.append(el('p', { className: 'trip-empty', textContent: '地图上还没有这个地点，告诉 Claude 就能加上。' }));
+    if (!list.children.length) {
+      list.append(el('p', {
+        className: 'trip-empty',
+        textContent: '没搜到这个城市。当前内置 79 个常驻地标与 200+ 国内外城市级预设（支持中文和拼音检索，统一到城市级）；如需补充，可在仓库 data/destinations.json 中按规范添加。',
+      }));
+    }
   }
   search.oninput = drawPlaces;
 
