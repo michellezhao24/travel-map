@@ -50,20 +50,20 @@ async function postFriendPicks(body) {
 }
 
 export function mountFavoritesCard(container) {
-  const open = el('button', { id: 'favorites-open', type: 'button', textContent: '♥ 挚爱名片' });
-  const dialog = el('dialog', { id: 'favorites-dialog', ariaLabel: '年度挚爱名片' });
+  const open = el('button', { id: 'favorites-open', type: 'button', textContent: '♥ 分享挚爱' });
+  const dialog = el('dialog', { id: 'favorites-dialog', ariaLabel: '分享与导入挚爱' });
   container.append(open, dialog);
 
   const tabs = el('div', { className: 'fav-tabs', role: 'tablist' });
-  const tabExport = el('button', { type: 'button', role: 'tab', textContent: '导出我的名片' });
-  const tabImport = el('button', { type: 'button', role: 'tab', textContent: '导入好友名片' });
+  const tabExport = el('button', { type: 'button', role: 'tab', textContent: '分享我的挚爱' });
+  const tabImport = el('button', { type: 'button', role: 'tab', textContent: '导入好友挚爱' });
   tabs.append(tabExport, tabImport);
   const close = el('button', { type: 'button', className: 'fav-close', ariaLabel: '关闭', textContent: '×' });
   close.onclick = () => dialog.close();
 
   const exportPanel = el('section', { className: 'fav-panel', role: 'tabpanel' });
   const importPanel = el('section', { className: 'fav-panel', role: 'tabpanel', hidden: true });
-  dialog.append(el('header', {}, el('h2', { textContent: '年度挚爱名片' }), tabs, close), exportPanel, importPanel);
+  dialog.append(el('header', {}, el('h2', { textContent: '分享与导入挚爱' }), tabs, close), exportPanel, importPanel);
 
   function selectTab(which) {
     const isExp = which === 'export';
@@ -121,10 +121,10 @@ export function mountFavoritesCard(container) {
   };
 
   exportPanel.append(
-    el('p', { className: 'fav-hint', textContent: '只导出你标记的年度挚爱（不含照片和全部行程），几十到几百字就能发微信给朋友种草。' }),
+    el('p', { className: 'fav-hint', textContent: '只分享你标记的年度挚爱（不含照片和全部行程），复制一段轻文本发给朋友互相种草。' }),
     el('div', { className: 'fav-row' },
       el('label', {}, '昵称', nameInput),
-      el('div', { className: 'fav-uid', title: '本机唯一短 ID，用于朋友重复导入时自动覆盖更新' }, 'ID ', uidCode)),
+      el('div', { className: 'fav-uid', title: '自动生成并保存在本机浏览器，无需数据库；用于区分同名好友及更新时自动覆盖' }, '识别码 ', uidCode)),
     el('div', { className: 'fav-row' },
       el('label', {}, '旅行人格（选填）', personaInput)),
     exportText,
@@ -225,9 +225,9 @@ export function mountFavoritesCard(container) {
 
     const warnLines = result.warnings ?? [];
     previewBox.hidden = false;
-    previewBox.replaceChildren(
+    previewBox.replaceChildren(...[
       el('h3', {
-        textContent: `${parsedEntry.name}（ID:${parsedEntry.uid}）· ${parsedEntry.picks.length} 个年度挚爱` +
+        textContent: `${parsedEntry.name} · ${parsedEntry.picks.length} 个年度挚爱` +
           (sameUid ? (sameUid.linkedFriend ? `（将更新并保持合并至「${sameUid.linkedFriend}」）` : '（将覆盖更新已有记录）') : ''),
       }),
       parsedEntry.persona ? el('p', { className: 'fav-hint', textContent: '人格：' + parsedEntry.persona }) : null,
@@ -239,7 +239,7 @@ export function mountFavoritesCard(container) {
         el('li', {},
           el('span', { className: 'fav-heart', textContent: '♥' }),
           el('span', { textContent: `${pick.year} · ${pick.name}${pick.reason ? '：' + pick.reason : ''}` })))),
-    );
+    ].filter(Boolean));
 
     if (sameRosterFriend) {
       conflictTargetName = sameRosterFriend.name;

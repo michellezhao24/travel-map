@@ -974,16 +974,24 @@ export function mountHome(canvas, view, home, draw, radius, centerY, shuttle, pa
     const sideRoom=xMax-xMin-15;
     const horizontal=Math.abs(nx)>Math.abs(ny) && sideRoom>=Math.min(220,width*.60);
     const edge=horizontal ? (nx<0?'left':'right') : (ny>0?'bottom':'top');
-    let x=clamp(midX+clamp(nx,-.6,.6)*midX,xMin,xMax);
-    let y=clamp(midY+clamp(ny,-.6,.6)*(midY-ceiling),yMin,yMax);
-    if(horizontal)x=edge==='left' ? xMin : xMax;
-    else y=edge==='top' ? yMin : yMax;
-    returnView ??= {...view};
     const zoom=limitZoom(placeFocusZoom), ratio=zoom/view.zoom;
+    // 将标签停靠目标限制在地球可见半球范围内，避免宽屏下点击地球边缘地点时把整颗地球推偏离屏幕中央。
+    const globeHalf=radius()*ratio*.72;
+    const dockMinX=Math.max(xMin,midX-globeHalf), dockMaxX=Math.min(xMax,midX+globeHalf);
+    const dockMinY=Math.max(yMin,centerY()-globeHalf*.78), dockMaxY=Math.min(yMax,centerY()+globeHalf*.78);
+    let x=clamp(midX+clamp(nx,-.6,.6)*Math.min(midX,globeHalf),dockMinX,dockMaxX);
+    let y=clamp(midY+clamp(ny,-.6,.6)*Math.min(midY-ceiling,globeHalf*.78),dockMinY,dockMaxY);
+    if(horizontal)x=edge==='left' ? dockMinX : dockMaxX;
+    else y=edge==='top' ? dockMinY : dockMaxY;
+    returnView ??= {...view};
     const pose=stationPose({view,project,syncProjection},place.coords,x-dx,y-dy*scale,midX,centerY(),ratio,ratio);
+    const maxPanX=Math.min(width*.14,radius()*ratio*.28);
+    const maxPanY=Math.min((floor-ceiling)*.14,radius()*ratio*.28);
+    const panX=clamp(pose.panX,-maxPanX,maxPanX);
+    const panY=clamp(pose.panY,-maxPanY,maxPanY);
     stationDock={id,width,ceiling,floor,edge};
     stopMotion();
-    flyTo(pose.coords,zoom,pose.panX,pose.panY,540);
+    flyTo(pose.coords,zoom,panX,panY,540);
   }
   return {
     coverLabel(id) { coveredLabel = id; deferSpin(); redraw(); },

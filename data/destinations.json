@@ -4522,5 +4522,2006 @@
       "kailuo",
       "cairo"
     ]
+  },
+  {
+    "id": "baku",
+    "name": "巴库",
+    "region": "阿塞拜疆",
+    "coords": [
+      49.87,
+      40.41
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "baku",
+      "asaibaijiang",
+      "azerbaijan"
+    ]
+  },
+  {
+    "id": "yerevan",
+    "name": "埃里温",
+    "region": "亚美尼亚",
+    "coords": [
+      44.51,
+      40.18
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "yerevan",
+      "yameiniya",
+      "armenia"
+    ]
+  },
+  {
+    "id": "almaty",
+    "name": "阿拉木图",
+    "region": "哈萨克斯坦",
+    "coords": [
+      76.89,
+      43.24
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "alamutu",
+      "almaty",
+      "kazakhstan"
+    ]
+  },
+  {
+    "id": "astana",
+    "name": "阿斯塔纳",
+    "region": "哈萨克斯坦",
+    "coords": [
+      71.45,
+      51.17
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "asitana",
+      "astana"
+    ]
+  },
+  {
+    "id": "tashkent",
+    "name": "塔什干",
+    "region": "乌兹别克斯坦",
+    "coords": [
+      69.24,
+      41.3
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "tashigan",
+      "tashkent"
+    ]
+  },
+  {
+    "id": "bukhara",
+    "name": "布哈拉",
+    "region": "乌兹别克斯坦",
+    "coords": [
+      64.42,
+      39.77
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "buhala",
+      "bukhara"
+    ]
+  },
+  {
+    "id": "bishkek",
+    "name": "比什凯克",
+    "region": "吉尔吉斯斯坦",
+    "coords": [
+      74.59,
+      42.87
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "bishikaike",
+      "bishkek"
+    ]
+  },
+  {
+    "id": "dushanbe",
+    "name": "杜尚别",
+    "region": "塔吉克斯坦",
+    "coords": [
+      68.77,
+      38.56
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "dushangbie",
+      "dushanbe"
+    ]
+  },
+  {
+    "id": "ashgabat",
+    "name": "阿什哈巴德",
+    "region": "土库曼斯坦",
+    "coords": [
+      58.38,
+      37.96
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "ashihabade",
+      "ashgabat"
+    ]
+  },
+  {
+    "id": "ulaanbaatar",
+    "name": "乌兰巴托",
+    "region": "蒙古国",
+    "coords": [
+      106.92,
+      47.92
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "wulanbatuo",
+      "ulaanbaatar"
+    ]
+  },
+  {
+    "id": "new-delhi",
+    "name": "新德里",
+    "region": "印度",
+    "coords": [
+      77.21,
+      28.61
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "xindeli",
+      "delhi",
+      "newdelhi"
+    ]
+  },
+  {
+    "id": "mumbai",
+    "name": "孟买",
+    "region": "印度",
+    "coords": [
+      72.88,
+      19.08
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "mengmai",
+      "mumbai"
+    ]
+  },
+  {
+    "id": "jaipur",
+    "name": "斋浦尔",
+    "region": "印度",
+    "coords": [
+      75.79,
+      26.91
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "zhaipuer",
+      "jaipur"
+    ]
+  },
+  {
+    "id": "varanasi",
+    "name": "瓦拉纳西",
+    "region": "印度",
+    "coords": [
+      83,
+      25.32
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "walanaxi",
+      "varanasi"
+    ]
+  },
+  {
+    "id": "islamabad",
+    "name": "伊斯兰堡",
+    "region": "巴基斯坦",
+    "coords": [
+      73.05,
+      33.68
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "yisilanbao",
+      "islamabad"
+    ]
+  },
+  {
+    "id": "lahore",
+    "name": "拉合尔",
+    "region": "巴基斯坦",
+    "coords": [
+      74.35,
+      31.55
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "laheer",
+      "lahore"
+    ]
+  },
+  {
+    "id": "male",
+    "name": "马累",
+    "region": "马尔代夫",
+    "coords": [
+      73.51,
+      4.18
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "malei",
+      "male",
+      "maldives"
+    ]
+  },
+  {
+    "id": "thimphu",
+    "name": "廷布",
+    "region": "不丹",
+    "coords": [
+      89.64,
+      27.47
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "tingbu",
+      "thimphu",
+      "bhutan"
+    ]
+  },
+  {
+    "id": "dhaka",
+    "name": "达卡",
+    "region": "孟加拉国",
+    "coords": [
+      90.41,
+      23.81
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "daka",
+      "dhaka"
+    ]
+  },
+  {
+    "id": "pokhara",
+    "name": "博卡拉",
+    "region": "尼泊尔",
+    "coords": [
+      83.99,
+      28.21
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "bokala",
+      "pokhara"
+    ]
+  },
+  {
+    "id": "vientiane",
+    "name": "万象",
+    "region": "老挝",
+    "coords": [
+      102.63,
+      17.97
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "wanxiang",
+      "vientiane"
+    ]
+  },
+  {
+    "id": "yangon",
+    "name": "仰光",
+    "region": "缅甸",
+    "coords": [
+      96.17,
+      16.84
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "yangguang",
+      "yangon"
+    ]
+  },
+  {
+    "id": "mandalay",
+    "name": "曼德勒",
+    "region": "缅甸",
+    "coords": [
+      96.09,
+      21.96
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "mandele",
+      "mandalay"
+    ]
+  },
+  {
+    "id": "bandar-seri-begawan",
+    "name": "斯里巴加湾",
+    "region": "文莱",
+    "coords": [
+      114.94,
+      4.9
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "silibajiawan",
+      "brunei"
+    ]
+  },
+  {
+    "id": "yokohama",
+    "name": "横滨",
+    "region": "日本",
+    "coords": [
+      139.64,
+      35.44
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "hengbin",
+      "yokohama"
+    ]
+  },
+  {
+    "id": "sendai",
+    "name": "仙台",
+    "region": "日本",
+    "coords": [
+      140.87,
+      38.27
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "xiantai",
+      "sendai"
+    ]
+  },
+  {
+    "id": "hiroshima",
+    "name": "广岛",
+    "region": "日本",
+    "coords": [
+      132.46,
+      34.39
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "guangdao",
+      "hiroshima"
+    ]
+  },
+  {
+    "id": "incheon",
+    "name": "仁川",
+    "region": "韩国",
+    "coords": [
+      126.71,
+      37.46
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "renchuan",
+      "incheon"
+    ]
+  },
+  {
+    "id": "zagreb",
+    "name": "萨格勒布",
+    "region": "克罗地亚",
+    "coords": [
+      15.98,
+      45.81
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "sagelebu",
+      "zagreb"
+    ]
+  },
+  {
+    "id": "split",
+    "name": "斯普利特",
+    "region": "克罗地亚",
+    "coords": [
+      16.44,
+      43.51
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "sipulite",
+      "split"
+    ]
+  },
+  {
+    "id": "ljubljana",
+    "name": "卢布尔雅那",
+    "region": "斯洛文尼亚",
+    "coords": [
+      14.51,
+      46.06
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "lubueryana",
+      "ljubljana"
+    ]
+  },
+  {
+    "id": "belgrade",
+    "name": "贝尔格莱德",
+    "region": "塞尔维亚",
+    "coords": [
+      20.45,
+      44.79
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "beiergelaide",
+      "belgrade"
+    ]
+  },
+  {
+    "id": "sarajevo",
+    "name": "萨拉热窝",
+    "region": "波黑",
+    "coords": [
+      18.41,
+      43.86
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "salarewo",
+      "sarajevo"
+    ]
+  },
+  {
+    "id": "podgorica",
+    "name": "波德戈里察",
+    "region": "黑山",
+    "coords": [
+      19.26,
+      42.44
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "bodegelicha",
+      "podgorica",
+      "montenegro"
+    ]
+  },
+  {
+    "id": "tirana",
+    "name": "地拉那",
+    "region": "阿尔巴尼亚",
+    "coords": [
+      19.82,
+      41.33
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "dilana",
+      "tirana"
+    ]
+  },
+  {
+    "id": "bucharest",
+    "name": "布加勒斯特",
+    "region": "罗马尼亚",
+    "coords": [
+      26.1,
+      44.43
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "bujialesite",
+      "bucharest"
+    ]
+  },
+  {
+    "id": "sofia",
+    "name": "索菲亚",
+    "region": "保加利亚",
+    "coords": [
+      23.32,
+      42.7
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "suofeiya",
+      "sofia"
+    ]
+  },
+  {
+    "id": "bratislava",
+    "name": "布拉迪斯拉发",
+    "region": "斯洛伐克",
+    "coords": [
+      17.11,
+      48.15
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "buladisilafa",
+      "bratislava"
+    ]
+  },
+  {
+    "id": "tallinn",
+    "name": "塔林",
+    "region": "爱沙尼亚",
+    "coords": [
+      24.75,
+      59.44
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "talin",
+      "tallinn"
+    ]
+  },
+  {
+    "id": "riga",
+    "name": "里加",
+    "region": "拉脱维亚",
+    "coords": [
+      24.11,
+      56.95
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "lijia",
+      "riga"
+    ]
+  },
+  {
+    "id": "vilnius",
+    "name": "维尔纽斯",
+    "region": "立陶宛",
+    "coords": [
+      25.28,
+      54.69
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "weierniusi",
+      "vilnius"
+    ]
+  },
+  {
+    "id": "luxembourg",
+    "name": "卢森堡",
+    "region": "卢森堡",
+    "coords": [
+      6.13,
+      49.61
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "lusenbao",
+      "luxembourg"
+    ]
+  },
+  {
+    "id": "valletta",
+    "name": "瓦莱塔",
+    "region": "马耳他",
+    "coords": [
+      14.51,
+      35.9
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "walaita",
+      "valletta",
+      "malta"
+    ]
+  },
+  {
+    "id": "nicosia",
+    "name": "尼科西亚",
+    "region": "塞浦路斯",
+    "coords": [
+      33.38,
+      35.19
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "nikexiya",
+      "nicosia",
+      "cyprus"
+    ]
+  },
+  {
+    "id": "kyiv",
+    "name": "基辅",
+    "region": "乌克兰",
+    "coords": [
+      30.52,
+      50.45
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "jifu",
+      "kyiv",
+      "kiev"
+    ]
+  },
+  {
+    "id": "minsk",
+    "name": "明斯克",
+    "region": "白俄罗斯",
+    "coords": [
+      27.56,
+      53.9
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "mingsike",
+      "minsk"
+    ]
+  },
+  {
+    "id": "strasbourg",
+    "name": "斯特拉斯堡",
+    "region": "法国",
+    "coords": [
+      7.75,
+      48.57
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "sitelasibao",
+      "strasbourg"
+    ]
+  },
+  {
+    "id": "innsbruck",
+    "name": "因斯布鲁克",
+    "region": "奥地利",
+    "coords": [
+      11.4,
+      47.27
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "yinsibuluke",
+      "innsbruck"
+    ]
+  },
+  {
+    "id": "bern",
+    "name": "伯尔尼",
+    "region": "瑞士",
+    "coords": [
+      7.45,
+      46.95
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "boerni",
+      "bern"
+    ]
+  },
+  {
+    "id": "antwerp",
+    "name": "安特卫普",
+    "region": "比利时",
+    "coords": [
+      4.4,
+      51.22
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "anteweipu",
+      "antwerp"
+    ]
+  },
+  {
+    "id": "turin",
+    "name": "都灵",
+    "region": "意大利",
+    "coords": [
+      7.69,
+      45.07
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "duling",
+      "turin"
+    ]
+  },
+  {
+    "id": "palermo",
+    "name": "巴勒莫",
+    "region": "意大利",
+    "coords": [
+      13.36,
+      38.12
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "balemo",
+      "palermo",
+      "西西里"
+    ]
+  },
+  {
+    "id": "bilbao",
+    "name": "毕尔巴鄂",
+    "region": "西班牙",
+    "coords": [
+      -2.93,
+      43.26
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "bierbae",
+      "bilbao"
+    ]
+  },
+  {
+    "id": "oxford",
+    "name": "牛津",
+    "region": "英国",
+    "coords": [
+      -1.26,
+      51.75
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "niujin",
+      "oxford"
+    ]
+  },
+  {
+    "id": "cambridge",
+    "name": "剑桥",
+    "region": "英国",
+    "coords": [
+      0.12,
+      52.21
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "jianqiao",
+      "cambridge"
+    ]
+  },
+  {
+    "id": "antalya",
+    "name": "安塔利亚",
+    "region": "土耳其",
+    "coords": [
+      30.71,
+      36.9
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "antaliya",
+      "antalya"
+    ]
+  },
+  {
+    "id": "izmir",
+    "name": "伊兹密尔",
+    "region": "土耳其",
+    "coords": [
+      27.14,
+      38.42
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "yizimier",
+      "izmir"
+    ]
+  },
+  {
+    "id": "muscat",
+    "name": "马斯喀特",
+    "region": "阿曼",
+    "coords": [
+      58.41,
+      23.59
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "masikate",
+      "muscat",
+      "oman"
+    ]
+  },
+  {
+    "id": "riyadh",
+    "name": "利雅得",
+    "region": "沙特阿拉伯",
+    "coords": [
+      46.68,
+      24.71
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "liyade",
+      "riyadh"
+    ]
+  },
+  {
+    "id": "jeddah",
+    "name": "吉达",
+    "region": "沙特阿拉伯",
+    "coords": [
+      39.19,
+      21.49
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "jida",
+      "jeddah"
+    ]
+  },
+  {
+    "id": "manama",
+    "name": "麦纳麦",
+    "region": "巴林",
+    "coords": [
+      50.59,
+      26.23
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "mainamai",
+      "manama",
+      "bahrain"
+    ]
+  },
+  {
+    "id": "kuwait-city",
+    "name": "科威特城",
+    "region": "科威特",
+    "coords": [
+      47.98,
+      29.38
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "keweite",
+      "kuwait"
+    ]
+  },
+  {
+    "id": "beirut",
+    "name": "贝鲁特",
+    "region": "黎巴嫩",
+    "coords": [
+      35.5,
+      33.89
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "beilute",
+      "beirut"
+    ]
+  },
+  {
+    "id": "tehran",
+    "name": "德黑兰",
+    "region": "伊朗",
+    "coords": [
+      51.39,
+      35.69
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "deheilan",
+      "tehran"
+    ]
+  },
+  {
+    "id": "isfahan",
+    "name": "伊斯法罕",
+    "region": "伊朗",
+    "coords": [
+      51.67,
+      32.65
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "yisifahan",
+      "isfahan"
+    ]
+  },
+  {
+    "id": "tel-aviv",
+    "name": "特拉维夫",
+    "region": "以色列",
+    "coords": [
+      34.78,
+      32.09
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "telaweifu",
+      "telaviv"
+    ]
+  },
+  {
+    "id": "jerusalem",
+    "name": "耶路撒冷",
+    "region": "以色列",
+    "coords": [
+      35.21,
+      31.77
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "yelusaleng",
+      "jerusalem"
+    ]
+  },
+  {
+    "id": "tunis",
+    "name": "突尼斯",
+    "region": "突尼斯",
+    "coords": [
+      10.18,
+      36.81
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "tunisi",
+      "tunis"
+    ]
+  },
+  {
+    "id": "algiers",
+    "name": "阿尔及尔",
+    "region": "阿尔及利亚",
+    "coords": [
+      3.06,
+      36.75
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "aerjier",
+      "algiers"
+    ]
+  },
+  {
+    "id": "addis-ababa",
+    "name": "亚的斯亚贝巴",
+    "region": "埃塞俄比亚",
+    "coords": [
+      38.75,
+      9.03
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "yadisi",
+      "addisababa"
+    ]
+  },
+  {
+    "id": "johannesburg",
+    "name": "约翰内斯堡",
+    "region": "南非",
+    "coords": [
+      28.05,
+      -26.2
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "yuehanneisibao",
+      "johannesburg"
+    ]
+  },
+  {
+    "id": "port-louis",
+    "name": "路易港",
+    "region": "毛里求斯",
+    "coords": [
+      57.5,
+      -20.16
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "luyigang",
+      "mauritius"
+    ]
+  },
+  {
+    "id": "dar-es-salaam",
+    "name": "达累斯萨拉姆",
+    "region": "坦桑尼亚",
+    "coords": [
+      39.27,
+      -6.79
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "daleisi",
+      "daressalaam"
+    ]
+  },
+  {
+    "id": "windhoek",
+    "name": "温得和克",
+    "region": "纳米比亚",
+    "coords": [
+      17.08,
+      -22.56
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "wendeheke",
+      "windhoek"
+    ]
+  },
+  {
+    "id": "gaborone",
+    "name": "哈博罗内",
+    "region": "博茨瓦纳",
+    "coords": [
+      25.92,
+      -24.63
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "haboluonei",
+      "gaborone"
+    ]
+  },
+  {
+    "id": "dakar",
+    "name": "达喀尔",
+    "region": "塞内加尔",
+    "coords": [
+      -17.44,
+      14.69
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "dakaer",
+      "dakar"
+    ]
+  },
+  {
+    "id": "accra",
+    "name": "阿克拉",
+    "region": "加纳",
+    "coords": [
+      -0.19,
+      5.6
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "akela",
+      "accra"
+    ]
+  },
+  {
+    "id": "lagos",
+    "name": "拉各斯",
+    "region": "尼日利亚",
+    "coords": [
+      3.38,
+      6.52
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "lagesi",
+      "lagos"
+    ]
+  },
+  {
+    "id": "austin",
+    "name": "奥斯汀",
+    "region": "美国",
+    "coords": [
+      -97.74,
+      30.27
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "aositing",
+      "austin"
+    ]
+  },
+  {
+    "id": "denver",
+    "name": "丹佛",
+    "region": "美国",
+    "coords": [
+      -104.99,
+      39.74
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "danfo",
+      "denver"
+    ]
+  },
+  {
+    "id": "san-diego",
+    "name": "圣地亚哥",
+    "region": "美国",
+    "coords": [
+      -117.16,
+      32.72
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "shengdiyage",
+      "sandiego"
+    ]
+  },
+  {
+    "id": "portland",
+    "name": "波特兰",
+    "region": "美国",
+    "coords": [
+      -122.68,
+      45.52
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "botelan",
+      "portland"
+    ]
+  },
+  {
+    "id": "philadelphia",
+    "name": "费城",
+    "region": "美国",
+    "coords": [
+      -75.17,
+      39.95
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "feicheng",
+      "philadelphia"
+    ]
+  },
+  {
+    "id": "ottawa",
+    "name": "渥太华",
+    "region": "加拿大",
+    "coords": [
+      -75.7,
+      45.42
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "wotaihua",
+      "ottawa"
+    ]
+  },
+  {
+    "id": "oaxaca",
+    "name": "瓦哈卡",
+    "region": "墨西哥",
+    "coords": [
+      -96.73,
+      17.07
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "wahaka",
+      "oaxaca"
+    ]
+  },
+  {
+    "id": "guadalajara",
+    "name": "瓜达拉哈拉",
+    "region": "墨西哥",
+    "coords": [
+      -103.35,
+      20.66
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "guadalahala",
+      "guadalajara"
+    ]
+  },
+  {
+    "id": "panama-city",
+    "name": "巴拿马城",
+    "region": "巴拿马",
+    "coords": [
+      -79.52,
+      8.98
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "banamacheng",
+      "panama"
+    ]
+  },
+  {
+    "id": "san-jose-cr",
+    "name": "圣何塞",
+    "region": "哥斯达黎加",
+    "coords": [
+      -84.09,
+      9.93
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "shenghesai",
+      "sanjose"
+    ]
+  },
+  {
+    "id": "medellin",
+    "name": "麦德林",
+    "region": "哥伦比亚",
+    "coords": [
+      -75.56,
+      6.24
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "maidelin",
+      "medellin"
+    ]
+  },
+  {
+    "id": "cartagena",
+    "name": "卡塔赫纳",
+    "region": "哥伦比亚",
+    "coords": [
+      -75.48,
+      10.39
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "katahena",
+      "cartagena"
+    ]
+  },
+  {
+    "id": "quito",
+    "name": "基多",
+    "region": "厄瓜多尔",
+    "coords": [
+      -78.47,
+      -0.18
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "jiduo",
+      "quito"
+    ]
+  },
+  {
+    "id": "la-paz",
+    "name": "拉巴斯",
+    "region": "玻利维亚",
+    "coords": [
+      -68.12,
+      -16.5
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "labasi",
+      "lapaz"
+    ]
+  },
+  {
+    "id": "montevideo",
+    "name": "蒙得维的亚",
+    "region": "乌拉圭",
+    "coords": [
+      -56.16,
+      -34.9
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "mengdeweidiya",
+      "montevideo"
+    ]
+  },
+  {
+    "id": "asuncion",
+    "name": "亚松森",
+    "region": "巴拉圭",
+    "coords": [
+      -57.58,
+      -25.26
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "yasongsen",
+      "asuncion"
+    ]
+  },
+  {
+    "id": "brasilia",
+    "name": "巴西利亚",
+    "region": "巴西",
+    "coords": [
+      -47.88,
+      -15.79
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "baxiliya",
+      "brasilia"
+    ]
+  },
+  {
+    "id": "ushuaia",
+    "name": "乌斯怀亚",
+    "region": "阿根廷",
+    "coords": [
+      -68.3,
+      -54.8
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "wusihuaiya",
+      "ushuaia"
+    ]
+  },
+  {
+    "id": "mendoza",
+    "name": "门多萨",
+    "region": "阿根廷",
+    "coords": [
+      -68.84,
+      -32.89
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "menduosa",
+      "mendoza"
+    ]
+  },
+  {
+    "id": "adelaide",
+    "name": "阿德莱德",
+    "region": "澳大利亚",
+    "coords": [
+      138.6,
+      -34.93
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "adelaide"
+    ]
+  },
+  {
+    "id": "hobart",
+    "name": "霍巴特",
+    "region": "澳大利亚",
+    "coords": [
+      147.33,
+      -42.88
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "huobate",
+      "hobart"
+    ]
+  },
+  {
+    "id": "cairns",
+    "name": "凯恩斯",
+    "region": "澳大利亚",
+    "coords": [
+      145.77,
+      -16.92
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "kaiensi",
+      "cairns"
+    ]
+  },
+  {
+    "id": "wellington",
+    "name": "惠灵顿",
+    "region": "新西兰",
+    "coords": [
+      174.78,
+      -41.29
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "huilingdun",
+      "wellington"
+    ]
+  },
+  {
+    "id": "nadi",
+    "name": "楠迪",
+    "region": "斐济",
+    "coords": [
+      177.44,
+      -17.78
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "nandi",
+      "nadi",
+      "fiji"
+    ]
+  },
+  {
+    "id": "zhongshan",
+    "name": "中山",
+    "region": "中国",
+    "coords": [
+      113.39,
+      22.52
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "zhongshan"
+    ]
+  },
+  {
+    "id": "jiangmen",
+    "name": "江门",
+    "region": "中国",
+    "coords": [
+      113.08,
+      22.58
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "jiangmen"
+    ]
+  },
+  {
+    "id": "qingyuan",
+    "name": "清远",
+    "region": "中国",
+    "coords": [
+      113.06,
+      23.68
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "qingyuan"
+    ]
+  },
+  {
+    "id": "jinhua",
+    "name": "金华",
+    "region": "中国",
+    "coords": [
+      119.65,
+      29.08
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "jinhua",
+      "义乌"
+    ]
+  },
+  {
+    "id": "lishui",
+    "name": "丽水",
+    "region": "中国",
+    "coords": [
+      119.92,
+      28.47
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "lishui"
+    ]
+  },
+  {
+    "id": "quzhou",
+    "name": "衢州",
+    "region": "中国",
+    "coords": [
+      118.86,
+      28.97
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "quzhou"
+    ]
+  },
+  {
+    "id": "zhenjiang",
+    "name": "镇江",
+    "region": "中国",
+    "coords": [
+      119.43,
+      32.19
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "zhenjiang"
+    ]
+  },
+  {
+    "id": "lianyungang",
+    "name": "连云港",
+    "region": "中国",
+    "coords": [
+      119.22,
+      34.6
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "lianyungang"
+    ]
+  },
+  {
+    "id": "wuhu",
+    "name": "芜湖",
+    "region": "中国",
+    "coords": [
+      118.43,
+      31.35
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "wuhu"
+    ]
+  },
+  {
+    "id": "ganzhou",
+    "name": "赣州",
+    "region": "中国",
+    "coords": [
+      114.93,
+      25.83
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "ganzhou"
+    ]
+  },
+  {
+    "id": "zibo",
+    "name": "淄博",
+    "region": "中国",
+    "coords": [
+      118.05,
+      36.81
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "zibo"
+    ]
+  },
+  {
+    "id": "weifang",
+    "name": "潍坊",
+    "region": "中国",
+    "coords": [
+      119.16,
+      36.71
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "weifang"
+    ]
+  },
+  {
+    "id": "jining",
+    "name": "济宁",
+    "region": "中国",
+    "coords": [
+      116.59,
+      35.41
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "jining",
+      "曲阜"
+    ]
+  },
+  {
+    "id": "yueyang",
+    "name": "岳阳",
+    "region": "中国",
+    "coords": [
+      113.13,
+      29.36
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "yueyang"
+    ]
+  },
+  {
+    "id": "chenzhou",
+    "name": "郴州",
+    "region": "中国",
+    "coords": [
+      113.01,
+      25.77
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "chenzhou"
+    ]
+  },
+  {
+    "id": "xiangyang",
+    "name": "襄阳",
+    "region": "中国",
+    "coords": [
+      112.12,
+      32.01
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "xiangyang"
+    ]
+  },
+  {
+    "id": "baoding",
+    "name": "保定",
+    "region": "中国",
+    "coords": [
+      115.46,
+      38.87
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "baoding"
+    ]
+  },
+  {
+    "id": "zhangjiakou",
+    "name": "张家口",
+    "region": "中国",
+    "coords": [
+      114.89,
+      40.82
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "zhangjiakou",
+      "崇礼"
+    ]
+  },
+  {
+    "id": "baotou",
+    "name": "包头",
+    "region": "中国",
+    "coords": [
+      109.84,
+      40.66
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "baotou"
+    ]
+  },
+  {
+    "id": "chifeng",
+    "name": "赤峰",
+    "region": "中国",
+    "coords": [
+      118.89,
+      42.26
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "chifeng"
+    ]
+  },
+  {
+    "id": "dandong",
+    "name": "丹东",
+    "region": "中国",
+    "coords": [
+      124.35,
+      40
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "dandong"
+    ]
+  },
+  {
+    "id": "jilin-city",
+    "name": "吉林",
+    "region": "中国",
+    "coords": [
+      126.55,
+      43.84
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "jilin"
+    ]
+  },
+  {
+    "id": "mudanjiang",
+    "name": "牡丹江",
+    "region": "中国",
+    "coords": [
+      129.63,
+      44.55
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "mudanjiang",
+      "雪乡"
+    ]
+  },
+  {
+    "id": "zunyi",
+    "name": "遵义",
+    "region": "中国",
+    "coords": [
+      106.93,
+      27.73
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "zunyi"
+    ]
+  },
+  {
+    "id": "puer",
+    "name": "普洱",
+    "region": "中国",
+    "coords": [
+      100.97,
+      22.82
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "puer"
+    ]
+  },
+  {
+    "id": "honghe",
+    "name": "红河",
+    "region": "中国",
+    "coords": [
+      103.38,
+      23.36
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "honghe",
+      "建水",
+      "元阳"
+    ]
+  },
+  {
+    "id": "liangshan",
+    "name": "凉山",
+    "region": "中国",
+    "coords": [
+      102.27,
+      27.88
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "liangshan",
+      "西昌",
+      "泸沽湖"
+    ]
+  },
+  {
+    "id": "yaan",
+    "name": "雅安",
+    "region": "中国",
+    "coords": [
+      103.04,
+      30.01
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "yaan"
+    ]
+  },
+  {
+    "id": "baoji",
+    "name": "宝鸡",
+    "region": "中国",
+    "coords": [
+      107.24,
+      34.36
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "baoji"
+    ]
+  },
+  {
+    "id": "linfen",
+    "name": "临汾",
+    "region": "中国",
+    "coords": [
+      111.52,
+      36.09
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "linfen"
+    ]
+  },
+  {
+    "id": "bayingolin",
+    "name": "巴音郭楞",
+    "region": "中国",
+    "coords": [
+      86.15,
+      41.76
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "bayinguoleng",
+      "库尔勒"
+    ]
+  },
+  {
+    "id": "ngari",
+    "name": "阿里",
+    "region": "中国",
+    "coords": [
+      80.11,
+      32.5
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "ali",
+      "ngari"
+    ]
   }
 ]

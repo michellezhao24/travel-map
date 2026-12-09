@@ -514,6 +514,11 @@ if (!editing) {
   let traceToggle;
   mountMemories(actions, homepage, { onFriendPlace: () => traceToggle.show() });
   traceToggle = mountTraceToggle(actions, traces);
+  const saveHint = Object.assign(document.createElement('p'), {
+    className: 'save-mode-hint',
+    textContent: !portable && import.meta.env.DEV ? '本机修改自动保存' : '改完请点「保存地图」下载新文件',
+  });
+  document.querySelector('main').append(saveHint);
 }
 const scenes = stickerStations.map(station => createStickers(project, homepage.redraw, station));
 const styleKey = 'open-friendship-globe.applied-style:' + import.meta.env.BASE_URL;

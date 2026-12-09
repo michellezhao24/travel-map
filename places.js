@@ -18,7 +18,7 @@ export const places = Object.fromEntries(destinations.filter(place=>visited.has(
 
 const months = new Map();
 export const albums = Object.create(null);
-for (const record of [...records].sort((a,b)=>a.year-b.year || a.month-b.month)) {
+for (const record of [...records].sort((a,b)=>a.year-b.year || a.month-b.month || (a.day ?? 0)-(b.day ?? 0))) {
   const key = record.year+'-'+record.month;
   if(!months.has(key))months.set(key,{year:record.year,month:record.month+'月',places:[],entries:[]});
   const month=months.get(key);

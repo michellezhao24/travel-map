@@ -47,6 +47,10 @@ for(const extra of extraPlaces){
 for(const t of records){
   assert(slug.test(t.id) && Number.isInteger(t.year) && t.year>=1 && Number.isInteger(t.month) &&
     t.month>=1 && t.month<=12 && t.places?.length,'旅行日期或地点无效 '+t.id);
+  if(t.day!==undefined){
+    const maxDay=new Date(t.year,t.month,0).getDate();
+    assert(Number.isInteger(t.day) && t.day>=1 && t.day<=maxDay,'旅行日字段无效 '+t.id);
+  }
   unique(t.places,'同一趟内的地点');
   for(const id of t.places)assert(catalog.some(p=>p.id===id),'未知地点 '+id);
   if(t.icon)await checkArt(t.icon);

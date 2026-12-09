@@ -116,6 +116,41 @@ export function mountTravelGallery(dialog,scroll,gallery,requestFit) {
   sheet.className='journal-sheet';sheet.dataset.wallTools='';
   sheet.innerHTML='<form><header><h2></h2><button type="button" class="sheet-close"></button></header><div class="sheet-body"></div><output role="status"></output><button type="submit" class="sheet-save">保存</button></form>';
   dialog.append(sheet);
+  // 单独浏览相册时的非全屏照片放大弹窗（自动回放时不显示放大按钮）。
+  const lightbox=document.createElement('dialog');
+  lightbox.className='photo-lightbox';lightbox.dataset.wallTools='';
+  lightbox.setAttribute('aria-label','放大查看照片');
+  lightbox.innerHTML='<header><span class="photo-lightbox-caption"></span><button type="button" class="photo-lightbox-close" aria-label="关闭">×</button></header><div class="photo-lightbox-stage"><img alt=""></div><footer><button type="button" class="photo-lightbox-nav" data-dir="-1">上一张</button><span class="photo-lightbox-index"></span><button type="button" class="photo-lightbox-nav" data-dir="1">下一张</button></footer>';
+  dialog.append(lightbox);
+  const lbImg=lightbox.querySelector('img');
+  const lbCaption=lightbox.querySelector('.photo-lightbox-caption');
+  const lbFooter=lightbox.querySelector('footer');
+  const lbIndex=lightbox.querySelector('.photo-lightbox-index');
+  let lbPhotos=[], lbPos=0;
+  function showLightboxPhoto(index){
+    if(!lbPhotos.length)return;
+    lbPos=(index+lbPhotos.length)%lbPhotos.length;
+    const item=lbPhotos[lbPos];
+    lbImg.src=assetUrl(item.file);
+    lbImg.alt=item.name || '旅行照片';
+    lbCaption.textContent=item.name || '旅行照片';
+    lbFooter.hidden=lbPhotos.length<=1;
+    lbIndex.textContent=`${lbPos+1} / ${lbPhotos.length}`;
+  }
+  function openLightbox(photos,index){
+    lbPhotos=photos;
+    showLightboxPhoto(index);
+    if(!lightbox.open)lightbox.showModal();
+  }
+  lightbox.querySelector('.photo-lightbox-close').onclick=()=>lightbox.close();
+  lightbox.querySelectorAll('.photo-lightbox-nav').forEach(btn=>{
+    btn.onclick=()=>showLightboxPhoto(lbPos+Number(btn.dataset.dir));
+  });
+  lightbox.addEventListener('click',event=>{if(event.target===lightbox)lightbox.close();});
+  lightbox.addEventListener('keydown',event=>{
+    if(event.key==='ArrowLeft' && lbPhotos.length>1){event.preventDefault();showLightboxPhoto(lbPos-1);}
+    if(event.key==='ArrowRight' && lbPhotos.length>1){event.preventDefault();showLightboxPhoto(lbPos+1);}
+  });
   const form=sheet.querySelector('form'), body=form.querySelector('.sheet-body'), save=form.querySelector('.sheet-save');
   const message=form.querySelector('output'), closeBtn=form.querySelector('.sheet-close');
   setIcon(closeBtn,'cancel','关闭');
@@ -242,7 +277,16 @@ export function mountTravelGallery(dialog,scroll,gallery,requestFit) {
         hit.onclick=()=>{if(s.selected.has(photo.id))s.selected.delete(photo.id);else s.selected.add(photo.id);
           hit.setAttribute('aria-pressed',String(s.selected.has(photo.id)));controls();};
       } else hit.setAttribute('aria-label','评论 '+photo.name);
-      tile.append(hit);pins.attach(tile,photo,notes,s,hit);return tile;
+      tile.append(hit);pins.attach(tile,photo,notes,s,hit);
+      if(!s.playback && !s.mode){
+        const zoomBtn=document.createElement('button');
+        zoomBtn.type='button';zoomBtn.className='photo-zoom-btn';
+        zoomBtn.setAttribute('aria-label','放大查看照片');zoomBtn.title='放大查看';
+        zoomBtn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.8"/><path d="M15 15l4.6 4.6M10.5 8.2v4.6M8.2 10.5h4.6"/></svg>';
+        zoomBtn.onclick=event=>{event.stopPropagation();openLightbox(s.album.photos,index);};
+        tile.append(zoomBtn);
+      }
+      return tile;
     }));
     arrangePhotos();
     empty.hidden=s.loading || !!s.error || s.album.photos.length>0;
@@ -565,6 +609,6 @@ export function mountTravelGallery(dialog,scroll,gallery,requestFit) {
       } catch(error){s.error=error.message;}
       finally {if(current===s){s.loading=false;s.busy=false;render();revealNotes();if(s.error)status.textContent=s.error;}}
     },
-    closed(){hideNickname();reorder?.cancel();pins.close();if(sheet.open)sheet.close();current=null;},
+    closed(){hideNickname();reorder?.cancel();pins.close();if(sheet.open)sheet.close();if(lightbox.open)lightbox.close();current=null;},
   };
 }

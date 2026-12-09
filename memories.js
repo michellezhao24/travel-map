@@ -11,7 +11,7 @@ import './memories.css';
 const byId = Object.fromEntries(catalog.map(place => [place.id, place]));
 const art = id => byId[id]?.items[0]?.art ?? 'place-mark.svg';
 const name = id => byId[id] ? placeLabel(byId[id]) : id;
-const newestFirst = (a, b) => b.year - a.year || b.month - a.month;
+const newestFirst = (a, b) => b.year - a.year || b.month - a.month || (b.day ?? 0) - (a.day ?? 0);
 
 function el(tag, props = {}, ...children) {
   const node = Object.assign(document.createElement(tag), props);
@@ -88,7 +88,7 @@ export function mountMemories(container, homepage, { onFriendPlace } = {}) {
 
   function tripCard(trip, memory, { mine, note, onShow }) {
     const card = el('article', { className: 'memo-card' + (mine ? '' : ' is-friend') },
-      el('div', { className: 'memo-date' }, el('strong', { textContent: trip.month + '月' }), el('span', { textContent: String(trip.year) })),
+      el('div', { className: 'memo-date' }, el('strong', { textContent: trip.month + '月' + (trip.day ? trip.day + '日' : '') }), el('span', { textContent: String(trip.year) })),
       el('div', { className: 'memo-body' },
         route(trip.places),
         note && el('p', { className: 'memo-note', textContent: note }),

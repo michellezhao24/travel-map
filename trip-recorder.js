@@ -111,16 +111,24 @@ export function mountTripRecorder(container) {
     if (!list.children.length) {
       list.append(el('p', {
         className: 'trip-empty',
-        textContent: '没搜到这个城市。当前内置 79 个常驻地标与 200+ 国内外城市级预设（支持中文和拼音检索，统一到城市级）；如需补充，可在仓库 data/destinations.json 中按规范添加。',
+        textContent: '没搜到这个城市。当前内置 79 个常驻地标与 350+ 国内外城市级预设（支持中文、国家名和拼音检索，统一到城市级）；如需补充，可在仓库 data/destinations.json 中按规范添加。',
       }));
     }
   }
   search.oninput = drawPlaces;
 
-  // 时间
+  // 时间（支持精确到日，日期选填）
   const year = el('input', { type: 'number', min: 1950, max: 2100, value: now.getFullYear(), inputMode: 'numeric' });
   const month = el('select', {}, ...Array.from({ length: 12 }, (_, i) => el('option', { value: i + 1, textContent: (i + 1) + ' 月' })));
   month.value = String(now.getMonth() + 1);
+  const day = el('input', { type: 'number', min: 1, max: 31, value: String(now.getDate()), placeholder: '选填', inputMode: 'numeric' });
+  function syncMaxDay() {
+    const max = new Date(Number(year.value) || now.getFullYear(), Number(month.value) || 1, 0).getDate();
+    day.max = String(max);
+    if (day.value && Number(day.value) > max) day.value = String(max);
+  }
+  year.onchange = month.onchange = syncMaxDay;
+  syncMaxDay();
 
   // 同行
   const meBox = el('input', { type: 'checkbox', checked: true });
@@ -277,7 +285,7 @@ export function mountTripRecorder(container) {
     el('h2', { textContent: '记录一趟旅行' }),
     el('section', {}, el('h3', { textContent: '去了哪里' }), el('p', { className: 'trip-hint', textContent: '按先后顺序点选，可以选好几站' }), chosen, search, list),
     el('section', { className: 'trip-when' }, el('h3', { textContent: '什么时候' }),
-      el('label', {}, year, ' 年'), el('label', {}, month)),
+      el('label', {}, year, ' 年'), el('label', {}, month), el('label', {}, day, ' 日（选填）')),
     el('section', {}, el('h3', { textContent: '和谁一起' }),
       el('label', { className: 'trip-me' }, meBox, ' 我也去了', meName), friendRow),
     photoBox,
@@ -290,7 +298,8 @@ export function mountTripRecorder(container) {
     if (!state.stops.length) { message.textContent = '先选至少一个地点'; return; }
     if (state.withMe && !me) { message.textContent = '填一个你的昵称，或者取消「我也去了」'; meName.focus(); return; }
     if (state.withMe) writeMe(me);
-    const payload = { year: Number(year.value), month: Number(month.value), places: [...state.stops], friends: [...state.friends], me: state.withMe ? me : '' };
+    const dayVal = day.value.trim() ? Number(day.value) : undefined;
+    const payload = { year: Number(year.value), month: Number(month.value), ...(dayVal ? { day: dayVal } : {}), places: [...state.stops], friends: [...state.friends], me: state.withMe ? me : '' };
     state.busy = true;
     form.inert = true;
     save.disabled = true;
@@ -352,7 +361,7 @@ export function mountTripRecorder(container) {
 
   // 已记录的旅行
   const history = el('section', { className: 'trip-history' }, el('h3', { textContent: '已记录的旅行' }));
-  const sorted = [...records].sort((a, b) => b.year - a.year || b.month - a.month);
+  const sorted = [...records].sort((a, b) => b.year - a.year || b.month - a.month || (b.day ?? 0) - (a.day ?? 0));
   history.append(sorted.length ? el('ul', {}, ...sorted.map(trip => {
     const remove = el('button', { type: 'button', textContent: '删除' });
     let armed = false;
@@ -362,7 +371,7 @@ export function mountTripRecorder(container) {
       try { await post({ action: 'delete', id: trip.id }); remove.textContent = '已删除'; reloadSoon(); }
       catch (error) { remove.textContent = error.message; }
     };
-    const label = trip.year + ' 年 ' + trip.month + ' 月 · ' + trip.places.map(id => byId[id] ? byId[id].name : id).join(' → ');
+    const label = trip.year + ' 年 ' + trip.month + ' 月' + (trip.day ? ' ' + trip.day + ' 日' : '') + ' · ' + trip.places.map(id => byId[id] ? byId[id].name : id).join(' → ');
     return el('li', {}, el('span', { textContent: label }), remove);
   })) : el('p', { className: 'trip-hint', textContent: '还没有记录，从上面开始第一趟吧。' }));
 
