@@ -237,7 +237,13 @@ export function mountTripRecorder(container) {
       const remove = el('button', { type: 'button', className: 'trip-photo-remove', ariaLabel: '移除照片', textContent: '×', disabled: state.busy });
       remove.onclick = () => {
         URL.revokeObjectURL(item.url);
+        const wasDone = item.status === 'done';
         state.photos = state.photos.filter(p => p.id !== item.id);
+        if (wasDone && state.staged) {
+          // 已有已上传照片被移除，下次提交重新 stage，避免把已删照片一并 commit。
+          state.staged = null;
+          for (const p of state.photos) { p.status = 'pending'; p.error = ''; }
+        }
         drawPhotos();
       };
       li.append(el('img', { src: item.url, alt: item.file.name }), remove);
@@ -279,12 +285,14 @@ export function mountTripRecorder(container) {
 
   form.onsubmit = async event => {
     event.preventDefault();
+    if (state.busy) return;
     const me = meName.value.trim();
     if (!state.stops.length) { message.textContent = '先选至少一个地点'; return; }
     if (state.withMe && !me) { message.textContent = '填一个你的昵称，或者取消「我也去了」'; meName.focus(); return; }
     if (state.withMe) writeMe(me);
     const payload = { year: Number(year.value), month: Number(month.value), places: [...state.stops], friends: [...state.friends], me: state.withMe ? me : '' };
     state.busy = true;
+    form.inert = true;
     save.disabled = true;
     drawPhotos();
     try {
@@ -322,6 +330,7 @@ export function mountTripRecorder(container) {
       }
       if (failed) {
         state.busy = false;
+        form.inert = false;
         save.disabled = false;
         message.textContent = `有 ${failed} 张照片上传失败，可移除失败项或再次点保存重试。`;
         drawPhotos();
@@ -334,6 +343,7 @@ export function mountTripRecorder(container) {
       reloadSoon();
     } catch (error) {
       state.busy = false;
+      form.inert = false;
       save.disabled = false;
       message.textContent = error.message;
       drawPhotos();
@@ -359,10 +369,12 @@ export function mountTripRecorder(container) {
   dialog.append(close, form, history);
   drawChosen(); drawPlaces(); drawPhotos();
   open.onclick = () => { dialog.showModal(); search.focus({ preventScroll: true }); };
+  dialog.addEventListener('cancel', event => { if (state.busy) event.preventDefault(); });
   dialog.addEventListener('close', () => {
     if (state.staged && !state.busy) {
       post({ action: 'abort' }).catch(() => {});
       state.staged = null;
+      for (const p of state.photos) { p.status = 'pending'; p.error = ''; }
     }
   });
   dialog.addEventListener('click', event => { if (event.target === dialog && !state.busy) dialog.close(); });

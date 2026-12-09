@@ -78,11 +78,9 @@ canvas.pointer-focus:focus { outline: none }
 
 .map-hud { position:absolute;inset:max(16px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) auto max(18px,env(safe-area-inset-left));display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;color:#34332c; }
 .map-party {
-  display:flex;align-items:center;gap:clamp(2px,1vw,8px);
-  max-width:calc(100vw - 88px);overflow-x:auto;overflow-y:visible;
-  padding-bottom:2px;scrollbar-width:none;
+  display:flex;flex-wrap:wrap;align-items:center;gap:clamp(2px,1vw,8px);
+  max-width:calc(100vw - 88px);overflow:visible;
 }
-.map-party::-webkit-scrollbar { display:none }
 .map-party :is(.friend-avatar,.friend-initial) { display:block;object-fit:contain;width:clamp(29px,8.2vw,43px);height:clamp(29px,8.2vw,43px); }
 .map-party .party-portrait { position:relative; }
 .party-fav-dot {

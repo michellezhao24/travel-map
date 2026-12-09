@@ -62,13 +62,13 @@
   border: 1px dashed var(--line); border-radius: 12px; background: var(--wash);
 }
 .trip-photos summary {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  display: flex; align-items: center; gap: 6px;
   font-size: 13px; font-weight: 600; color: var(--ink); cursor: pointer; list-style: none;
 }
 .trip-photos summary::-webkit-details-marker { display: none }
-.trip-photos summary::before { content: '▸ '; color: var(--muted) }
-.trip-photos[open] summary::before { content: '▾ ' }
-.trip-photo-count { font-size: 12px; font-weight: 400; color: var(--muted) }
+.trip-photos summary::before { content: '▸'; color: var(--muted) }
+.trip-photos[open] summary::before { content: '▾' }
+.trip-photo-count { margin-left: auto; font-size: 12px; font-weight: 400; color: var(--muted) }
 .trip-photo-stops { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; font-size: 12px; color: var(--muted) }
 .trip-photo-stops button {
   padding: 3px 10px; border: 1px solid var(--line); border-radius: 14px;

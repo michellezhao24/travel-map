@@ -299,6 +299,7 @@ export function mountHome(canvas, view, home, draw, radius, centerY, shuttle, pa
   }
   function select(index, start = 0) {
     selectedWish = null;
+    transientHighlight = null;
     if(trips[index].year!==Number(yearPicker.value))setTimelineYear(trips[index].year);
     selected = index;
     elapsed = start;
@@ -380,6 +381,7 @@ export function mountHome(canvas, view, home, draw, radius, centerY, shuttle, pa
     if (playing) replayFrame = requestAnimationFrame(advance);
   }
   play.onclick = async () => {
+    transientHighlight = null;
     if (playing) { pauseReplay(); return; }
     if (finished) select(yearMonths[0]);
     playing = true;
@@ -748,6 +750,7 @@ export function mountHome(canvas, view, home, draw, radius, centerY, shuttle, pa
 
   function focusWish(wish,item) {
     monthHighlighted = false;
+    transientHighlight = null;
     selectedWish = {wish,item};
     focusCoords(wish.coords);
     status.textContent = [wish.region,wish.name,item.name].filter(Boolean).join('·');
@@ -840,7 +843,7 @@ export function mountHome(canvas, view, home, draw, radius, centerY, shuttle, pa
         if (pin[2]>.12) wishLabel = {...selectedWish,x,y,scale:tagScale,side:1,path};
       }
     }
-    if (transientHighlight && !playbackVisible && !previewPlace) {
+    if (transientHighlight && !playbackVisible && !previewPlace && !manualVisit) {
       const pin = project(transientHighlight.coords);
       if (pin) {
         const [px, py, horizon] = pin;
@@ -899,17 +902,18 @@ export function mountHome(canvas, view, home, draw, radius, centerY, shuttle, pa
         ctx.shadowColor = 'transparent';
         ctx.stroke();
 
+        const maxTextW = boxW - padX * 2;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
         ctx.fillStyle = '#a83a2f';
         ctx.font = '600 12.5px "PingFang SC", "Microsoft YaHei", sans-serif';
-        ctx.fillText(title, bx + padX, by + padY);
+        ctx.fillText(title, bx + padX, by + padY, maxTextW);
         ctx.fillStyle = '#66675f';
         ctx.font = '400 11px "PingFang SC", "Microsoft YaHei", sans-serif';
-        ctx.fillText(meta, bx + padX, by + padY + 18);
+        ctx.fillText(meta, bx + padX, by + padY + 18, maxTextW);
         ctx.fillStyle = '#35362c';
         reasonLines.forEach((line, idx) => {
-          ctx.fillText(line, bx + padX, by + padY + 34 + idx * lineH);
+          ctx.fillText(line, bx + padX, by + padY + 34 + idx * lineH, maxTextW);
         });
         ctx.restore();
       }
@@ -991,6 +995,7 @@ export function mountHome(canvas, view, home, draw, radius, centerY, shuttle, pa
     get focusedStopIndex() { return monthVisits(selected)?.indexOf(currentVisit(selected,elapsed)) ?? -1; },
     overview() {
       monthHighlighted = false;
+      transientHighlight = null;
       stopMotion();
       flyTo([home.longitude,home.latitude],home.zoom,0,0,320);
     },

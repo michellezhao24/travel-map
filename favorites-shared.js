@@ -97,12 +97,12 @@ export function validatePickEntry(raw) {
   const picks = [];
   for (const item of raw.picks) {
     if (!item || typeof item !== 'object') throw Error('挚爱条目格式错误');
-    const year = Number(item.year);
-    if (!Number.isInteger(year) || year < 1950 || year > 2100) throw Error('挚爱年份无效');
+    const year = item.year;
+    if (typeof year !== 'number' || !Number.isInteger(year) || year < 1950 || year > 2100) throw Error('挚爱年份无效');
     const placeName = cleanName(item.name);
     if (!placeName || charLength(placeName) > 40) throw Error('地点名称无效');
-    const coords = Array.isArray(item.coords) ? item.coords.map(Number) : null;
-    if (!coords || coords.length !== 2 || !coords.every(Number.isFinite) ||
+    const coords = Array.isArray(item.coords) ? item.coords : null;
+    if (!coords || coords.length !== 2 || !coords.every(v => typeof v === 'number' && Number.isFinite(v)) ||
         Math.abs(coords[0]) > 180 || Math.abs(coords[1]) > 90) {
       throw Error(`地点「${placeName}」经纬度无效`);
     }
@@ -190,13 +190,14 @@ export function parseFavoritesCard(rawText) {
   let persona = '';
   let currentYear = null;
   const picks = [];
+  const warnings = [];
 
   for (const line of lines) {
     if (/^【旅行地图[·•\s]*年度挚爱】/.test(line)) continue;
 
     // Header line: 昵称：小满　ID：k3f9a2 (or split across lines)
     if (/^昵称\s*[:：]/.test(line)) {
-      const m = /^昵称\s*[:：]\s*(.+?)(?:[\s　]+ID\s*[:：]\s*([a-zA-Z0-9-]+))?$/.exec(line);
+      const m = /^昵称\s*[:：]\s*(.+?)(?:[\s　]+ID\s*[:：]\s*(\S+))?$/i.exec(line);
       if (m) {
         name = cleanName(m[1]);
         if (m[2]) uid = m[2].trim().toLowerCase();
@@ -235,6 +236,8 @@ export function parseFavoritesCard(rawText) {
         coords: [lon, lat],
         reason,
       });
+    } else {
+      warnings.push(line);
     }
   }
 
@@ -244,7 +247,7 @@ export function parseFavoritesCard(rawText) {
 
   try {
     const entry = validatePickEntry({ uid, name, persona, picks });
-    return { ok: true, entry };
+    return { ok: true, entry, warnings };
   } catch (error) {
     return { ok: false, error: error.message };
   }

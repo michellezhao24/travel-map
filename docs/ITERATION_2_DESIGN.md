@@ -45,7 +45,7 @@
 - **主人的年度挚爱**：存入 `public/travel-journal/index.json` 对应相册条目的 `love: { text }` 字段（年份自然绑定所属旅行年份，同一年同地点自然去重，删旅行自动归档，导出单文件 HTML 自动只读保留）。
   - **权限边界**：仅在本机 `dev` 模式（`!portable && import.meta.env.DEV`）允许标记/修改/替换；离线 HTML 中**只读展示**（避免朋友在传阅 HTML 时误改主人的挚爱）。
   - **原子满 3 替换**：`journal-actions.js` / `journal-server.js` 支持 `action: 'love'`，附带可选 `replaceKey` 参数；服务端在一次原子读写中校验当年不同地点总数 ≤ 3，若传入 `replaceKey` 则同次清除旧站 `love` 并写入新站 `love`。
-- **导入的好友挚爱**：独立存放在 `data/friend-picks.json`（仓库默认提交 `[]`），经由本机 `/api/friend-picks` 原子写入，并打包进 `portable-build.js` 的 `#travel-state` 供离线 HTML 只读查看。
+- **导入的好友挚爱**：独立存放在 `data/friend-picks.json`（仓库默认提交 `[]`），经由本机 `/api/friend-picks` 原子写入；出于好友隐私保护，导出的单文件 HTML 仅保留主人自己的年度挚爱（只读），**不将第三方好友的挚爱名片随 HTML 二次转发**。
 - **主人身份不入库**：主人名片短 ID（`uid`）与昵称仅保存在 `localStorage`（`travel-map.owner-uid` 与 `travel-map.my-nickname`），绝不写入 `site.json`，防止组员 clone 仓库后 ID 冲突。
 
 ### 2. 轻量纯文本名片协议与共享校验器（`favorites-shared.js`）

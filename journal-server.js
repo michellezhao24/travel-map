@@ -5,7 +5,7 @@ import sharp from 'sharp';
 import { editAlbum } from './journal-actions.js';
 import {
   MAX_FAVORITES_PER_YEAR, MAX_REASON_LEN, charLength, cleanReason,
-  validateFriendPicksList, validatePickEntry,
+  validatePickEntry,
 } from './favorites-shared.js';
 
 function invalidImage(message) { throw Object.assign(new Error(message),{status:400}); }
@@ -46,6 +46,28 @@ export function journalPlugin() {
       const pending = await readPending();
       return Boolean(pending && pending.id===trip && Array.isArray(pending.places) && pending.places.includes(place));
     }
+    async function cleanupPending() {
+      const pending = await readPending();
+      if (!pending?.id) return;
+      const trips = await readJson(tripsFile).catch(()=>[]);
+      // Only remove albums if this pending trip was never committed.
+      if (!trips.some(trip=>trip.id===pending.id)) {
+        const journal = await readJson(manifest).catch(()=>null);
+        let changed = false;
+        if (journal) {
+          for (const key of Object.keys(journal)) {
+            if (!key.startsWith(pending.id+'--')) continue;
+            delete journal[key];
+            changed = true;
+            await rm(join(root,key),{recursive:true,force:true}).catch(()=>{});
+          }
+          if (changed) await saveManifest(manifest,journal);
+        }
+      }
+      await rm(pendingFile,{force:true}).catch(()=>{});
+    }
+    // 启动时自动清理上次中断留下的孤儿暂存旅行，防止混入提交或导出。
+    await cleanupPending();
     // Upgrade previously uploaded photos before accepting edits to the journal.
     const journal = JSON.parse(await readFile(manifest,'utf8'));
     let upgraded = false;
@@ -181,26 +203,6 @@ export function journalPlugin() {
         }
       }
     }
-    async function cleanupPending() {
-      const pending = await readPending();
-      if (!pending?.id) return;
-      const trips = await readJson(tripsFile).catch(()=>[]);
-      // Only remove albums if this pending trip was never committed.
-      if (!trips.some(trip=>trip.id===pending.id)) {
-        const journal = await readJson(manifest).catch(()=>null);
-        let changed = false;
-        if (journal) {
-          for (const key of Object.keys(journal)) {
-            if (!key.startsWith(pending.id+'--')) continue;
-            delete journal[key];
-            changed = true;
-            await rm(join(root,key),{recursive:true,force:true}).catch(()=>{});
-          }
-          if (changed) await saveManifest(manifest,journal);
-        }
-      }
-      await rm(pendingFile,{force:true}).catch(()=>{});
-    }
     async function addTrip(data) {
       await cleanupPending();
       const { year, month, stops, roster, picked, me } = await validateTripInput(data);
@@ -301,13 +303,15 @@ export function journalPlugin() {
       const year = trip.year;
       const tripYearById = new Map(trips.map(t => [t.id, t.year]));
       const journal = await readJson(manifest);
-      const entry = journal[key] ??= { people: [], photos: [], comments: [], hidden: [] };
 
       if (data.remove) {
-        delete entry.love;
-        await saveManifest(manifest, journal);
-        return { ok: true, key, entry, cleared: key };
+        if (journal[key]?.love) {
+          delete journal[key].love;
+          await saveManifest(manifest, journal);
+        }
+        return { ok: true, key, entry: journal[key] ?? { people: [], photos: [], comments: [], hidden: [] }, cleared: key };
       }
+      const entry = journal[key] ??= { people: [], photos: [], comments: [], hidden: [] };
 
       const text = cleanReason(data.text ?? '');
       if (charLength(text) > MAX_REASON_LEN) invalidImage(`推荐理由最多 ${MAX_REASON_LEN} 字`);
@@ -366,12 +370,40 @@ export function journalPlugin() {
     });
 
     // 好友挚爱名片（本机读写 data/friend-picks.json）。
+    async function readSafeFriendPicks(strict) {
+      let raw;
+      try {
+        raw = await readJson(friendPicksFile);
+      } catch (error) {
+        if (error.code === 'ENOENT') return [];
+        if (strict) throw Object.assign(new Error('friend-picks.json 文件损坏，请检查后再操作'), { status: 500 });
+        server.config.logger.warn('读取 friend-picks.json 失败：' + error.message);
+        return [];
+      }
+      if (!Array.isArray(raw)) {
+        if (strict) throw Object.assign(new Error('friend-picks.json 格式损坏'), { status: 500 });
+        return [];
+      }
+      const valid = [];
+      const seen = new Set();
+      for (const item of raw) {
+        try {
+          const clean = validatePickEntry(item);
+          if (seen.has(clean.uid)) continue;
+          seen.add(clean.uid);
+          valid.push(clean);
+        } catch (error) {
+          server.config.logger.warn('跳过无效好友名片条目：' + error.message);
+        }
+      }
+      return valid;
+    }
+
     server.middlewares.use('/api/friend-picks', async (req, res) => {
       const respond = (status, data) => { res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(data)); };
       try {
         if (req.method === 'GET') {
-          const list = await readJson(friendPicksFile).catch(() => []);
-          return respond(200, Array.isArray(list) ? list : []);
+          return respond(200, await readSafeFriendPicks(false));
         }
         if (req.method !== 'POST') return respond(405, { error: '不支持的请求方式' });
         let origin;
@@ -386,26 +418,26 @@ export function journalPlugin() {
         let data;
         try { data = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { return respond(400, { error: '内容无法读取' }); }
         const task = async () => {
-          const current = await readJson(friendPicksFile).catch(() => []);
-          const list = Array.isArray(current) ? [...current] : [];
+          const list = await readSafeFriendPicks(true);
           if (data.action === 'delete') {
             const uid = String(data.uid ?? '').trim().toLowerCase();
             const next = list.filter(item => item.uid !== uid);
             await saveManifest(friendPicksFile, next);
             return { ok: true, list: next };
           }
-          const clean = validatePickEntry(data.entry);
+          let clean;
+          try { clean = validatePickEntry(data.entry); }
+          catch (error) { invalidImage(error.message); }
           const idx = list.findIndex(item => item.uid === clean.uid);
           if (idx >= 0) list[idx] = clean;
           else list.push(clean);
-          const verified = validateFriendPicksList(list);
-          await saveManifest(friendPicksFile, verified);
-          return { ok: true, entry: clean, list: verified };
+          await saveManifest(friendPicksFile, list);
+          return { ok: true, entry: clean, list };
         };
         const result = queue.then(task);
         queue = result.catch(() => {});
         respond(200, await result);
-      } catch (error) { respond(error.status ?? 400, { error: error.message || '保存好友名片失败' }); }
+      } catch (error) { respond(error.status ?? 500, { error: error.status ? error.message : '保存好友名片失败，请检查文件与磁盘空间' }); }
     });
   }};
 }

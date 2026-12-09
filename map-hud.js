@@ -31,14 +31,14 @@ export function mountMapHud(timeline, { onFocusFavorite } = {}) {
   const party = hud.querySelector('.map-party');
 
   function closeAll(focusSummary = false) {
-    for (const open of party.querySelectorAll('details[open]')) {
+    for (const open of party.querySelectorAll('details.party-profile[open]')) {
       delete open.dataset.pinned;
       open.open = false;
       if (focusSummary) open.querySelector('summary')?.focus();
     }
   }
   function handleOutside(event) {
-    const open = party.querySelector('details[open]');
+    const open = party.querySelector('details.party-profile[open]');
     if (!open) return;
     if (event.type === 'keydown') {
       if (event.key !== 'Escape') return;
@@ -130,7 +130,7 @@ export function mountMapHud(timeline, { onFocusFavorite } = {}) {
 
       // 保留原有鼠标悬停，同时支持点击固定展开，方便点击卡片内的年度挚爱地点。
       profile.addEventListener('pointerenter', event => {
-        if (event.pointerType === 'mouse' && !party.querySelector('details[data-pinned="true"]')) {
+        if (event.pointerType === 'mouse' && !party.querySelector('details.party-profile[data-pinned="true"]')) {
           profile.open = true;
         }
       });
@@ -215,10 +215,12 @@ export function mountMapHud(timeline, { onFocusFavorite } = {}) {
     const ownerFavs = collectOwnerFavorites(entries, records, catalog);
     if (ownerFavs.length) {
       const savedMe = readStore(ME_KEY);
+      const firstNonRoster = order.find(k => k.startsWith('name:') && !rosterByName.has(k.slice(5)));
       const ownerKey = (savedMe && peopleMap.has('name:' + savedMe)) ? ('name:' + savedMe) :
-        peopleMap.has('name:我') ? 'name:我' : ('name:' + (savedMe || '我'));
+        peopleMap.has('name:我') ? 'name:我' :
+          firstNonRoster ?? ('name:' + (savedMe || '我'));
       const ownerRec = put(ownerKey, {
-        name: savedMe || '我',
+        name: savedMe || (firstNonRoster ? firstNonRoster.slice(5) : '我'),
         avatar: '',
         persona: readStore(PERSONA_KEY),
         color: '#c94a3d',
@@ -261,9 +263,7 @@ export function mountMapHud(timeline, { onFocusFavorite } = {}) {
   }
 
   update();
-  const edited = new Set();
   window.addEventListener('travel-roster-saved', ({ detail: { id, entry } }) => {
-    edited.add(id);
     entries[id] = { ...(entries[id] ?? {}), ...entry };
     update();
   });

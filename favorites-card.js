@@ -117,7 +117,7 @@ export function mountFavoritesCard(container) {
     }
     exportStatus.textContent = '已复制！直接粘贴发给微信好友即可';
     exportStatus.className = 'fav-status is-ok';
-    window.dispatchEvent(new CustomEvent('travel-favorites-saved'));
+    window.dispatchEvent(new CustomEvent('travel-favorites-saved', { detail: { source: 'favorites-card' } }));
   };
 
   exportPanel.append(
@@ -168,9 +168,14 @@ export function mountFavoritesCard(container) {
             const res = await postFriendPicks({ action: 'delete', uid: item.uid });
             existingPicks = res.list;
             renderImportedList();
-            window.dispatchEvent(new CustomEvent('travel-favorites-saved'));
+            window.dispatchEvent(new CustomEvent('travel-favorites-saved', { detail: { source: 'favorites-card' } }));
           } catch (error) {
-            remove.textContent = error.message;
+            armed = false;
+            remove.disabled = false;
+            remove.textContent = '移除';
+            remove.classList.remove('is-armed');
+            importStatus.textContent = error.message;
+            importStatus.className = 'fav-status is-error';
           }
         };
         const label = `${item.name}（ID:${item.uid}）· ${item.picks.length} 个挚爱（${years.join(' / ')}）${item.linkedFriend ? ` · 已合并至「${item.linkedFriend}」` : ''}`;
@@ -203,16 +208,33 @@ export function mountFavoritesCard(container) {
       return;
     }
     parsedEntry = result.entry;
+    if (parsedEntry.uid === owner.uid) {
+      parsedEntry = null;
+      previewBox.hidden = true;
+      importBtn.disabled = true;
+      importStatus.textContent = '这是你自己的名片，直接发给好友导入即可';
+      importStatus.className = 'fav-status is-error';
+      return;
+    }
     const sameUid = existingPicks.find(p => p.uid === parsedEntry.uid);
     const sameRosterFriend = !sameUid ? friends.find(f => f.name === parsedEntry.name) : null;
+    if (sameUid?.linkedFriend) {
+      mergeChoice = 'merge';
+      conflictTargetName = sameUid.linkedFriend;
+    }
 
+    const warnLines = result.warnings ?? [];
     previewBox.hidden = false;
     previewBox.replaceChildren(
       el('h3', {
         textContent: `${parsedEntry.name}（ID:${parsedEntry.uid}）· ${parsedEntry.picks.length} 个年度挚爱` +
-          (sameUid ? '（将覆盖更新已有记录）' : ''),
+          (sameUid ? (sameUid.linkedFriend ? `（将更新并保持合并至「${sameUid.linkedFriend}」）` : '（将覆盖更新已有记录）') : ''),
       }),
       parsedEntry.persona ? el('p', { className: 'fav-hint', textContent: '人格：' + parsedEntry.persona }) : null,
+      warnLines.length ? el('p', {
+        className: 'fav-status is-error',
+        textContent: `注意：有 ${warnLines.length} 行未能识别（${warnLines[0].slice(0, 24)}…），请核对是否缺少「｜」或坐标`,
+      }) : null,
       el('ul', {}, ...parsedEntry.picks.map(pick =>
         el('li', {},
           el('span', { className: 'fav-heart', textContent: '♥' }),
@@ -234,8 +256,8 @@ export function mountFavoritesCard(container) {
     }
 
     importBtn.disabled = false;
-    importStatus.textContent = '名片格式校验通过';
-    importStatus.className = 'fav-status is-ok';
+    importStatus.textContent = warnLines.length ? `已识别 ${parsedEntry.picks.length} 条，另有 ${warnLines.length} 行未识别` : '名片格式校验通过';
+    importStatus.className = warnLines.length ? 'fav-status is-error' : 'fav-status is-ok';
   }
   importInput.oninput = updateParsePreview;
 
@@ -256,7 +278,7 @@ export function mountFavoritesCard(container) {
       renderImportedList();
       importStatus.textContent = `已导入「${res.entry.name}」的年度挚爱！点击左上角头像即可查看`;
       importStatus.className = 'fav-status is-ok';
-      window.dispatchEvent(new CustomEvent('travel-favorites-saved'));
+      window.dispatchEvent(new CustomEvent('travel-favorites-saved', { detail: { source: 'favorites-card' } }));
     } catch (error) {
       importBtn.disabled = false;
       importStatus.textContent = error.message;
@@ -289,5 +311,7 @@ export function mountFavoritesCard(container) {
     dialog.dataset.tab = tabExport.getAttribute('aria-selected') === 'true' ? 'export' : 'import';
   });
   dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
-  window.addEventListener('travel-favorites-saved', () => { if (dialog.open) refreshAll(); });
+  window.addEventListener('travel-favorites-saved', event => {
+    if (dialog.open && event.detail?.source !== 'favorites-card') refreshAll();
+  });
 }

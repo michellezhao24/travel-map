@@ -452,7 +452,7 @@ export function mountTravelGallery(dialog,scroll,gallery,requestFit) {
             sibling.setAttribute('aria-pressed', String(picked));
             sibling.querySelector('.love-replace-tag').textContent = picked ? '将替换' : '替换它';
           }
-          save.disabled = false;
+          updateCount();
         };
         listEl.append(btn);
       }
@@ -472,7 +472,7 @@ export function mountTravelGallery(dialog,scroll,gallery,requestFit) {
       const len = charLength(textarea.value.trim());
       counter.textContent = `${len} / ${MAX_REASON_LEN}`;
       counter.classList.toggle('is-over', len > MAX_REASON_LEN);
-      if (!isFull || replaceKey) save.disabled = len > MAX_REASON_LEN;
+      save.disabled = len > MAX_REASON_LEN || (isFull && !replaceKey);
     }
     textarea.oninput = updateCount;
     label.append(textarea, counter);
@@ -480,6 +480,8 @@ export function mountTravelGallery(dialog,scroll,gallery,requestFit) {
     updateCount();
 
     if (currentLove) {
+      const actionsRow = document.createElement('div');
+      actionsRow.className = 'love-sheet-actions';
       const removeBtn = document.createElement('button');
       removeBtn.type = 'button';
       removeBtn.className = 'sheet-remove-love';
@@ -502,7 +504,8 @@ export function mountTravelGallery(dialog,scroll,gallery,requestFit) {
           if (current === s) form.inert = false;
         }
       };
-      body.append(removeBtn);
+      actionsRow.append(removeBtn);
+      body.append(actionsRow);
     }
 
     submitWith(async session => {

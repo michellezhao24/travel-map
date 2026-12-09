@@ -1,6 +1,7 @@
 #corner-actions {
   position: absolute; z-index: 2; right: calc(max(12px, env(safe-area-inset-right)) + 82px); bottom: max(8px, env(safe-area-inset-bottom));
-  display: flex; gap: 8px; align-items: center;
+  display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px 8px; align-items: center;
+  max-width: calc(100vw - 106px);
 }
 #memories-open {
   padding: 5px 12px; border: 1px solid #383730; border-radius: 10px 13px 9px 12px / 12px 9px 13px 10px;
