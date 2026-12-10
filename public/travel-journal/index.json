@@ -405,7 +405,28 @@
         "avatar": ""
       }
     ],
-    "photos": [],
+    "photos": [
+      {
+        "id": "b7fc1706-d6be-4d06-9e54-d4e0a55be448",
+        "name": "Monumen Nasional, Jakarta, Indonesia.jpg",
+        "author": "",
+        "requestId": "b0a046b8-6cb9-4199-86a3-36c3379e750d",
+        "file": "travel-journal/trip-2026-12-0bf4--jakarta/b7fc1706-d6be-4d06-9e54-d4e0a55be448.webp",
+        "width": 1920,
+        "height": 1086,
+        "preview": "travel-journal/trip-2026-12-0bf4--jakarta/b7fc1706-d6be-4d06-9e54-d4e0a55be448-preview.webp"
+      },
+      {
+        "id": "f4b31a67-18c8-43a8-b4cc-a0b540d38db2",
+        "name": "Batavia City Hall (Jakarta History Museum) Fatahillah Square (2025) - img 06.jpg",
+        "author": "",
+        "requestId": "5cdee304-4368-4b68-91de-70691e6952b4",
+        "file": "travel-journal/trip-2026-12-0bf4--jakarta/f4b31a67-18c8-43a8-b4cc-a0b540d38db2.webp",
+        "width": 1920,
+        "height": 1440,
+        "preview": "travel-journal/trip-2026-12-0bf4--jakarta/f4b31a67-18c8-43a8-b4cc-a0b540d38db2-preview.webp"
+      }
+    ],
     "comments": [],
     "hidden": []
   },
@@ -483,5 +504,74 @@
     "love": {
       "text": "很不错"
     }
+  },
+  "trip-2026-03-6b14--cancun": {
+    "people": [
+      {
+        "id": "2e7e7f9b-56dc-4e84-b7c0-967b8cc96678",
+        "name": "我",
+        "avatar": ""
+      }
+    ],
+    "photos": [
+      {
+        "id": "1174211a-30fb-4efd-81fd-63cf1d8776a6",
+        "name": "墨西哥.jpg",
+        "author": "",
+        "requestId": "75604b55-aaeb-474a-b4a7-f8eda7d655af",
+        "file": "travel-journal/trip-2026-03-6b14--cancun/1174211a-30fb-4efd-81fd-63cf1d8776a6.webp",
+        "width": 1080,
+        "height": 1440,
+        "preview": "travel-journal/trip-2026-03-6b14--cancun/1174211a-30fb-4efd-81fd-63cf1d8776a6-preview.webp"
+      }
+    ],
+    "comments": [],
+    "hidden": []
+  },
+  "trip-2025-08-876b--changsha": {
+    "people": [
+      {
+        "id": "1fa13739-1826-421b-95f1-237548738d18",
+        "name": "我",
+        "avatar": ""
+      }
+    ],
+    "photos": [
+      {
+        "id": "d7c25761-0c55-4166-a24c-279e24a5d304",
+        "name": "长沙.jpg",
+        "author": "",
+        "requestId": "5b21952e-e7b7-44b0-8982-2c6a3ed4db28",
+        "file": "travel-journal/trip-2025-08-876b--changsha/d7c25761-0c55-4166-a24c-279e24a5d304.webp",
+        "width": 1080,
+        "height": 1440,
+        "preview": "travel-journal/trip-2025-08-876b--changsha/d7c25761-0c55-4166-a24c-279e24a5d304-preview.webp"
+      }
+    ],
+    "comments": [],
+    "hidden": []
+  },
+  "trip-2024-12-3ed3--orlando": {
+    "people": [
+      {
+        "id": "9fcbc73c-082a-483d-a620-efe2edae7488",
+        "name": "我",
+        "avatar": ""
+      }
+    ],
+    "photos": [
+      {
+        "id": "d07ddce3-7d9a-4386-a674-76b648f61424",
+        "name": "奥兰多.jpg",
+        "author": "",
+        "requestId": "3d72d3a6-caeb-4060-afe3-8021c7267c3b",
+        "file": "travel-journal/trip-2024-12-3ed3--orlando/d07ddce3-7d9a-4386-a674-76b648f61424.webp",
+        "width": 1279,
+        "height": 1706,
+        "preview": "travel-journal/trip-2024-12-3ed3--orlando/d07ddce3-7d9a-4386-a674-76b648f61424-preview.webp"
+      }
+    ],
+    "comments": [],
+    "hidden": []
   }
 }

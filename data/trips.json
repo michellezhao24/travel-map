@@ -67,5 +67,29 @@
     "places": [
       "yerevan"
     ]
+  },
+  {
+    "id": "trip-2026-03-6b14",
+    "year": 2026,
+    "month": 3,
+    "places": [
+      "cancun"
+    ]
+  },
+  {
+    "id": "trip-2025-08-876b",
+    "year": 2025,
+    "month": 8,
+    "places": [
+      "changsha"
+    ]
+  },
+  {
+    "id": "trip-2024-12-3ed3",
+    "year": 2024,
+    "month": 12,
+    "places": [
+      "orlando"
+    ]
   }
 ]

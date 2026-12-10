@@ -4118,6 +4118,21 @@
     ]
   },
   {
+    "id": "orlando",
+    "name": "奥兰多",
+    "region": "美国",
+    "coords": [
+      -81.38,
+      28.54
+    ],
+    "items": [],
+    "tier": "extra",
+    "aliases": [
+      "aolanduo",
+      "orlando"
+    ]
+  },
+  {
     "id": "las-vegas",
     "name": "拉斯维加斯",
     "region": "美国",
