@@ -3,6 +3,8 @@ import records from './data/trips.json' with {type:'json'};
 
 export const labelSize = {min:60,max:150,initial:93};
 export const placeLabel = p => p.region && p.region!=='中国' ? p.region+'·'+p.name : p.name;
+export const placeSearchText = place => [place.name, place.region, ...(place.aliases ?? []), ...place.items.map(item => item.name)]
+  .filter(Boolean).join(' ').toLowerCase();
 export const tripName = trip => trip.places.map(id=>placeLabel(places[id])).join(' · ');
 export const replayStops = trip => trip.entries.flatMap(record=>record.places);
 

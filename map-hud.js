@@ -23,7 +23,7 @@ function groupByYear(picks) {
   return [...byYear.entries()].sort((a, b) => b[0] - a[0]);
 }
 
-export function mountMapHud(timeline, { homepage, onFocusFavorite } = {}) {
+export function mountMapHud(timeline, { homepage, onFocusFavorite, onOpenMemories } = {}) {
   const hud = document.createElement('aside');
   hud.className = 'map-hud';
   hud.setAttribute('aria-label', '旅行小队与方向');
@@ -44,6 +44,7 @@ export function mountMapHud(timeline, { homepage, onFocusFavorite } = {}) {
           <svg class="fold-curl" viewBox="0 0 24 24" aria-hidden="true"><path d="M23.4 1C16.8 1.5 9 2.1 1.2 2.6c.4 7.2 1 14 1.5 20.3C10.4 15.7 17.2 8.3 23.4 1Z"/></svg>
           <div class="fold-body">
             <ul class="fold-list" role="list"></ul>
+            <button class="fold-memories" type="button" hidden></button>
             <button class="fold-more" type="button" aria-expanded="false">+ 显示没去过的</button>
           </div>
         </div>
@@ -81,6 +82,7 @@ export function mountMapHud(timeline, { homepage, onFocusFavorite } = {}) {
   const jumpToggle = hud.querySelector('.map-jump-toggle');
   const fold = hud.querySelector('.continent-fold');
   const foldList = hud.querySelector('.fold-list');
+  const foldMemories = hud.querySelector('.fold-memories');
   const foldMore = hud.querySelector('.fold-more');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const stats = continentStats(records, {}, catalog);
@@ -117,7 +119,6 @@ export function mountMapHud(timeline, { homepage, onFocusFavorite } = {}) {
         homepage?.setContinent(id);
         homepage?.focusCoords(CONTINENTS.find(continent => continent.id === id).center);
       }
-      renderFold();
     };
     item.append(row);
     return item;
@@ -126,9 +127,12 @@ export function mountMapHud(timeline, { homepage, onFocusFavorite } = {}) {
   // 按钮的「已筛选」状态：底部一道淡黄荧光笔痕迹 + aria-pressed。
   // 状态只在 homepage 里，这里只负责画，不另存一份，避免不同入口退出后对不上。
   function paintJumpState() {
-    const active = Boolean(homepage?.continentFilter);
-    jump.classList.toggle('is-filtered', active);
-    jumpToggle.setAttribute('aria-pressed', String(active));
+    const active = homepage?.continentFilter;
+    jump.classList.toggle('is-filtered', Boolean(active));
+    jumpToggle.setAttribute('aria-pressed', String(Boolean(active)));
+    const continent = visitedContinents.find(item => item.id === active);
+    foldMemories.hidden = !continent || !onOpenMemories;
+    foldMemories.textContent = continent ? `看${continent.name}回忆` : '';
   }
   function renderFold() {
     const rows = [foldRow({ id: '', name: '全部', count: stats.all.places })];
@@ -168,6 +172,12 @@ export function mountMapHud(timeline, { homepage, onFocusFavorite } = {}) {
   }
 
   jumpToggle.onclick = () => (foldOpen ? closeFold() : openFold());
+  foldMemories.onclick = () => {
+    const continent = homepage?.continentFilter;
+    if (!continent) return;
+    closeFold({ focusToggle: true });
+    onOpenMemories?.(continent);
+  };
   foldMore.onclick = () => {
     showEmpty = !showEmpty;
     renderFold();
@@ -186,9 +196,8 @@ export function mountMapHud(timeline, { homepage, onFocusFavorite } = {}) {
   }
   document.addEventListener('pointerdown', handleFoldOutside, true);
   document.addEventListener('keydown', handleFoldOutside);
-  window.addEventListener('travel-continent-changed', paintJumpState);
+  window.addEventListener('travel-continent-changed', renderFold);
   renderFold();
-  paintJumpState();
 
   function buildFavoritesSection(person) {
     const grouped = groupByYear(person.favorites ?? []);

@@ -494,7 +494,6 @@ onStickerReady(() => { stickerFrame ||= requestAnimationFrame(() => { stickerFra
 if(!editing)mountSiteDecor(document.querySelector('main'));
 const replayAlbum = editing ? null : createReplayAlbum(style,timeline);
 const homepage = mountHome(canvas, view, home, draw, () => radius, () => centerY, shuttle, paintReplay, editing,replayAlbum,syncProjection);
-if(!editing)mountMapHud(timeline, { homepage, onFocusFavorite: pick => homepage.setTransientHighlight(pick) });
 // 右下角按钮：「回忆」在导出的 HTML 里也能看；「记录旅行」与「分享挚爱」只在本机可编辑的网页里出现。
 if (!editing) {
   const actions = Object.assign(document.createElement('div'), { id: 'corner-actions' });
@@ -504,7 +503,12 @@ if (!editing) {
     mountTripRecorder(actions);
     mountFavoritesCard(actions);
   }
-  mountMemories(actions, homepage);
+  const openMemories = mountMemories(actions, homepage);
+  mountMapHud(timeline, {
+    homepage,
+    onFocusFavorite: pick => homepage.setTransientHighlight(pick),
+    onOpenMemories: openMemories,
+  });
   const saveHint = Object.assign(document.createElement('p'), {
     className: 'save-mode-hint',
     textContent: !portable && import.meta.env.DEV ? '本机修改自动保存' : '改完请点「保存地图」下载新文件',

@@ -2,7 +2,7 @@
 // 保存后地点会点亮，点开地名气泡就能加照片、加朋友、写留言。
 import catalog from './data/destinations.json' with {type:'json'};
 import records from './data/trips.json' with {type:'json'};
-import { placeLabel } from './places.js';
+import { placeLabel, placeSearchText } from './places.js';
 import { friends } from './journal-data.js';
 import './trip-recorder.css';
 
@@ -10,8 +10,6 @@ const meKey = 'travel-map.my-nickname';
 const readMe = () => { try { return localStorage.getItem(meKey) ?? ''; } catch { return ''; } };
 const writeMe = value => { try { localStorage.setItem(meKey, value); } catch { /* 浏览器不让存也没关系 */ } };
 const byId = Object.fromEntries(catalog.map(place => [place.id, place]));
-const searchText = place => [place.name, place.region, ...(place.aliases ?? []), ...place.items.map(item => item.name)]
-  .filter(Boolean).join(' ').toLowerCase();
 
 function el(tag, props = {}, ...children) {
   const node = Object.assign(document.createElement(tag), props);
@@ -91,7 +89,7 @@ export function mountTripRecorder(container) {
   function drawPlaces() {
     const query = search.value.trim().toLowerCase();
     const matched = catalog.filter(place => {
-      if (query) return searchText(place).includes(query);
+      if (query) return placeSearchText(place).includes(query);
       return place.tier !== 'extra' || state.stops.includes(place.id);
     });
     list.replaceChildren(...matched.map(place => {

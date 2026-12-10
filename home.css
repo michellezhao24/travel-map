@@ -163,6 +163,12 @@ canvas.pointer-focus:focus { outline: none }
 .fold-row.is-active .fold-name::before { opacity:.9 }
 .fold-num { margin-left:auto;font-size:12px;color:#5d5c52;font-variant-numeric:tabular-nums }
 .fold-num.is-empty { color:#b3b0a1 }
+.fold-memories {
+  width:calc(100% - 22px);margin:6px 11px;padding:5px 8px;
+  border:1px solid #383730;border-radius:10px 12px 9px 11px;background:#f4de8d;
+  font:inherit;font-size:12px;color:inherit;cursor:pointer;
+}
+.fold-memories:hover { background:#f8e7ae }
 .fold-more {
   display:block;width:100%;margin-top:2px;padding:7px 13px 0;
   border:0;border-top:1px dashed rgba(56,55,48,.18);background:none;

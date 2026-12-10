@@ -1,7 +1,8 @@
 // 「回忆」面板：回看自己的每一趟旅行，也能查看与好友的同行回忆及导入的好友年度挚爱。
 import catalog from './data/destinations.json' with {type:'json'};
 import records from './data/trips.json' with {type:'json'};
-import { placeLabel, trips as months } from './places.js';
+import { placeLabel, placeSearchText } from './places.js';
+import { CONTINENTS, continentOf, continentStats } from './continents.js';
 import { friends, stationAlbum } from './journal-data.js';
 import { assetUrl, readJournal, readFriendPicks } from './portable-map.js';
 import { nicknameTail } from './journal-ui.js';
@@ -12,6 +13,10 @@ const byId = Object.fromEntries(catalog.map(place => [place.id, place]));
 const art = id => byId[id]?.items[0]?.art ?? 'place-mark.svg';
 const name = id => byId[id] ? placeLabel(byId[id]) : id;
 const newestFirst = (a, b) => b.year - a.year || b.month - a.month;
+const orderedTrips = [...records].sort(newestFirst);
+const placeContinents = Object.fromEntries(catalog.map(place => [place.id, continentOf(place.coords)]));
+const searchByPlace = Object.fromEntries(catalog.map(place => [place.id, placeSearchText(place)]));
+const visitedContinents = new Set(records.flatMap(trip => trip.places.map(id => placeContinents[id])));
 
 function el(tag, props = {}, ...children) {
   const node = Object.assign(document.createElement(tag), props);
@@ -28,15 +33,23 @@ function avatar(person, size = 28) {
   return box;
 }
 
-function route(places) {
-  return el('ol', { className: 'memo-route' }, ...places.map(id =>
-    el('li', {}, el('img', { src: assetUrl(art(id)), alt: '' }), el('span', { textContent: name(id) }))));
+function route(places, onStop, matchedStops) {
+  const partialMatch = matchedStops && matchedStops.length < places.length;
+  return el('ol', { className: 'memo-route' }, ...places.map(id => {
+    const stop = el('button', {
+      type: 'button',
+      className: partialMatch && matchedStops.includes(id) ? 'memo-stop is-match' : 'memo-stop',
+      onclick: () => onStop(id),
+    }, el('img', { src: assetUrl(art(id)), alt: '' }), el('span', { textContent: name(id) }));
+    stop.setAttribute('aria-label', `打开${name(id)}的相册`);
+    return el('li', {}, stop);
+  }));
 }
 
 // Gather people, photos and comments from every stop of one trip.
-function tripMemory(trip, journal) {
+function tripMemory(trip, journal, stops = trip.places) {
   const people = new Map(), photos = [], comments = [];
-  for (const place of trip.places) {
+  for (const place of stops) {
     const album = stationAlbum(trip.id + '--' + place, journal[trip.id + '--' + place]);
     for (const person of album.people) if (!people.has(person.name)) people.set(person.name, person);
     photos.push(...album.photos);
@@ -55,11 +68,9 @@ export function mountMemories(container, homepage) {
   container.prepend(open);
   container.append(dialog);
 
-  // 在地图上看：关掉面板，选中那个月份（自己的旅行）或瞬时高亮好友挚爱地点。
-  function showMine(trip) {
+  function showMine(trip, placeId = trip.places[0]) {
     dialog.close();
-    const index = months.findIndex(month => month.entries.some(entry => entry.id === trip.id));
-    document.querySelectorAll('#timeline button.date')[index]?.click();
+    homepage.openVisit(trip.id, placeId);
   }
   function showFavorite(pick, friend) {
     dialog.close();
@@ -86,6 +97,7 @@ export function mountMemories(container, homepage) {
     panels[key] = el('section', { className: 'memo-panel', role: 'tabpanel' });
   }
   function select(key) {
+    dialog.dataset.tab = key;
     for (const tab of tabs.children) tab.setAttribute('aria-selected', String(tab.dataset.tab === key));
     for (const [panel, node] of Object.entries(panels)) node.hidden = panel !== key;
   }
@@ -95,11 +107,41 @@ export function mountMemories(container, homepage) {
   dialog.append(el('header', {}, el('h2', { textContent: '回忆' }), tabs, close), panels.mine, panels.friends);
   dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
 
-  function tripCard(trip, memory, { mine, note, onShow }) {
+  const yearFilter = el('select', {}, el('option', { value: '', textContent: '全部年份' }),
+    ...[...new Set(orderedTrips.map(trip => trip.year))].map(year => el('option', { value: String(year), textContent: `${year} 年` })));
+  const continentFilter = el('select', {}, el('option', { value: '', textContent: '全部大洲' }),
+    ...CONTINENTS.filter(continent => visitedContinents.has(continent.id))
+      .map(continent => el('option', { value: continent.id, textContent: continent.name })));
+  const search = el('input', { type: 'search', placeholder: '输入地点名、国家名或拼音', autocomplete: 'off' });
+  const reset = el('button', { type: 'button', className: 'memo-reset', textContent: '清除筛选' });
+  const filters = el('fieldset', { className: 'memo-filters', hidden: !records.length },
+    el('legend', { className: 'visually-hidden', textContent: '筛选旅行' }),
+    el('label', { className: 'memo-search' }, '搜索旅行', search),
+    el('label', {}, '年份', yearFilter),
+    el('label', {}, '大洲', continentFilter), reset);
+  const summary = el('p', { className: 'memo-summary', role: 'status' });
+  const results = el('div', { className: 'memo-results' });
+  panels.mine.append(filters, summary, results);
+  let journal = {};
+  let openRequest = 0;
+  yearFilter.onchange = continentFilter.onchange = search.oninput = drawMine;
+  reset.onclick = () => {
+    resetFilters();
+    drawMine();
+    yearFilter.focus();
+  };
+
+  function resetFilters(continent = '') {
+    yearFilter.value = '';
+    continentFilter.value = continent;
+    search.value = '';
+  }
+
+  function tripCard(trip, memory, { mine, note, onShow, matchedStops }) {
     const card = el('article', { className: 'memo-card' + (mine ? '' : ' is-friend') },
       el('div', { className: 'memo-date' }, el('strong', { textContent: trip.month + '月' }), el('span', { textContent: String(trip.year) })),
       el('div', { className: 'memo-body' },
-        route(trip.places),
+        route(trip.places, placeId => showMine(trip, placeId), matchedStops),
         note && el('p', { className: 'memo-note', textContent: note }),
         memory?.people.length && el('div', { className: 'memo-people' }, ...memory.people.map(person => avatar(person, 26))),
         memory?.photos.length && el('div', { className: 'memo-photos' },
@@ -112,20 +154,32 @@ export function mountMemories(container, homepage) {
     return card;
   }
 
-  function drawMine(journal) {
-    const list = [...records].sort(newestFirst);
+  function drawMine() {
+    const query = search.value.trim().toLowerCase();
+    const matchesYear = year => !yearFilter.value || year === Number(yearFilter.value);
+    const matchesStop = id => (!continentFilter.value || placeContinents[id] === continentFilter.value)
+      && (!query || searchByPlace[id]?.includes(query));
+    const filtered = Boolean(yearFilter.value || continentFilter.value || search.value);
+    reset.disabled = !filtered;
+    const list = orderedTrips.filter(trip => matchesYear(trip.year))
+      .map(trip => ({ trip, stops: trip.places.filter(matchesStop) }))
+      .filter(({ stops }) => stops.length);
+    const scopedTrips = list.map(({ trip, stops }) => ({ ...trip, places: stops }));
+    const stats = continentStats(scopedTrips, journal, catalog).all;
+    summary.hidden = !records.length;
+    summary.replaceChildren(...[[stats.trips, '趟旅行'], [stats.places, '个地点'],
+      [stats.regions, '个国家和地区'], [stats.photos, '张照片']]
+      .map(([count, unit]) => el('span', {}, el('b', { textContent: String(count) }), unit)));
     if (!list.length) {
-      panels.mine.replaceChildren(el('p', { className: 'memo-empty', textContent: '还没有旅行记录。点右下角「记录旅行」，第一趟就会出现在这里。' }));
+      results.replaceChildren(el('p', {
+        className: 'memo-empty',
+        textContent: records.length ? '没有符合条件的旅行。可以调整筛选或清除筛选。'
+          : '还没有旅行记录。点右下角「记录旅行」，第一趟就会出现在这里。',
+      }));
       return;
     }
-    const memories = new Map(list.map(trip => [trip.id, tripMemory(trip, journal)]));
-    const visited = new Set(list.flatMap(trip => trip.places));
-    const regions = new Set([...visited].map(id => byId[id]?.region || byId[id]?.name));
-    const photoCount = [...memories.values()].reduce((sum, memory) => sum + memory.photos.length, 0);
-    const summary = el('p', { className: 'memo-summary' },
-      ...[[list.length, '趟旅行'], [visited.size, '个地点'], [regions.size, '个国家和地区'], [photoCount, '张照片']]
-        .map(([count, unit]) => el('span', {}, el('b', { textContent: String(count) }), unit)));
-    const ownerPicks = collectOwnerFavorites(journal, records, catalog);
+    const ownerPicks = collectOwnerFavorites(journal, records, catalog)
+      .filter(pick => matchesYear(pick.year) && matchesStop(pick.placeId));
     let ownerName = '我';
     try { ownerName = localStorage.getItem('travel-map.my-nickname')?.trim() || '我'; } catch {}
     const myFavsHeading = el('h4', { textContent: `我的年度挚爱${ownerPicks.length ? `（${ownerPicks.length}）` : ''}` });
@@ -143,12 +197,15 @@ export function mountMemories(container, homepage) {
             })))))
       : el('p', { className: 'memo-empty', textContent: '还没有标记年度挚爱。点开已去过地点的相册气泡，点顶部爱心按钮即可标记（每年最多 3 个）。' });
     const years = el('div', {});
-    for (const year of [...new Set(list.map(trip => trip.year))]) {
+    for (const year of new Set(list.map(({ trip }) => trip.year))) {
       years.append(el('h3', { className: 'memo-year', textContent: year + ' 年' }),
-        ...list.filter(trip => trip.year === year).map(trip =>
-          tripCard(trip, memories.get(trip.id), { mine: true, onShow: () => showMine(trip) })));
+        ...list.filter(({ trip }) => trip.year === year).map(({ trip, stops }) =>
+          tripCard(trip, tripMemory(trip, journal, stops), {
+            mine: true, matchedStops: stops, onShow: () => showMine(trip, stops[0]),
+          })));
     }
-    panels.mine.replaceChildren(summary, myFavsHeading, myFavsList, years);
+    const favorites = !filtered || ownerPicks.length ? [myFavsHeading, myFavsList] : [];
+    results.replaceChildren(...favorites, years);
   }
 
   function drawFriends(journal, friendPicks) {
@@ -207,15 +264,23 @@ export function mountMemories(container, homepage) {
     else detail.append(el('p', { className: 'memo-empty', textContent: '还没有好友。' }));
   }
 
-  open.onclick = async () => {
-    select(dialog.dataset.tab ?? 'mine');
-    panels.mine.replaceChildren(el('p', { className: 'memo-empty', textContent: '正在翻相册…' }));
+  async function openMemories(continent) {
+    const request = ++openRequest;
+    if (continent) resetFilters(continent);
+    select(continent ? 'mine' : dialog.dataset.tab ?? 'mine');
+    filters.disabled = true;
+    summary.hidden = true;
+    results.replaceChildren(el('p', { className: 'memo-empty', textContent: '正在翻相册…' }));
     dialog.showModal();
-    let journal = {}, friendPicks = [];
-    try { journal = await readJournal(); } catch { /* 没有相册也能看行程 */ }
-    try { friendPicks = await readFriendPicks(); } catch {}
-    drawMine(journal);
+    const [loadedJournal, friendPicks] = await Promise.all([
+      readJournal().catch(() => ({})), readFriendPicks().catch(() => []),
+    ]);
+    if (request !== openRequest) return;
+    journal = loadedJournal;
+    filters.disabled = false;
+    drawMine();
     drawFriends(journal, friendPicks);
-  };
-  tabs.addEventListener('click', event => { if (event.target.dataset.tab) dialog.dataset.tab = event.target.dataset.tab; });
+  }
+  open.onclick = () => openMemories();
+  return openMemories;
 }

@@ -98,6 +98,7 @@ const emptyStats = () => ({ trips: 0, places: 0, regions: 0, photos: 0 });
 /**
  * 每个大洲的四个数字，口径与「回忆 → 我的旅行」那行统计一致：
  * 趟旅行 / 个地点 / 个国家和地区 / 张照片。
+ * 照片只统计传入行程中的站点，并跳过已隐藏的照片。
  * 需要 catalog 是因为 trips 里只存地点 id，坐标要从地点目录取。
  * 一趟旅行跨两个大洲时两个大洲各记一次，所以各洲之和不等于总数——这是有意的：
  * 筛选回答的是"这个洲我去了多少"，不是"把总量按大洲分摊"。
@@ -123,6 +124,13 @@ export function continentStats(trips, journal, catalog) {
       const continent = continentOfPlace(placeId);
       if (!continent) continue;
       hit.add(continent);
+      const entry = journal?.[trip.id + '--' + placeId];
+      if (entry?.photos?.length) {
+        const hidden = new Set(entry.hidden);
+        const count = entry.photos.filter(photo => !hidden.has(photo.id)).length;
+        stats[continent].photos += count;
+        stats.all.photos += count;
+      }
       if (countedPlaces.has(placeId)) continue;
       countedPlaces.add(placeId);
       stats[continent].places += 1;
@@ -136,16 +144,6 @@ export function continentStats(trips, journal, catalog) {
   for (const placeId of countedPlaces) stats.all.places += 1;
   stats.all.regions = new Set([...countedPlaces].map(regionOf)).size;
   for (const [continent, regions] of regionsByContinent) stats[continent].regions = regions.size;
-
-  for (const [key, entry] of Object.entries(journal ?? {})) {
-    const split = key.indexOf('--');
-    if (split < 1) continue;
-    const continent = continentOfPlace(key.slice(split + 2));
-    if (!continent || !stats[continent]) continue;
-    const count = (entry.photos ?? []).length;
-    stats[continent].photos += count;
-    stats.all.photos += count;
-  }
 
   return stats;
 }
