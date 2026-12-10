@@ -9,6 +9,7 @@ import {albums} from '../places.js';
 import {readPublishedLayout} from '../layout-data.js';
 import layout from '../home-layout.json' with {type:'json'};
 import {MAX_FAVORITES_PER_YEAR,MAX_REASON_LEN,charLength,validateFriendPicksList} from '../favorites-shared.js';
+import {continentOf,CONTINENTS} from '../continents.js';
 
 const root=resolve(import.meta.dirname,'../public');
 const slug=/^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -42,6 +43,39 @@ for(const extra of extraPlaces){
     const d=Math.hypot(extra.coords[0]-core.coords[0],extra.coords[1]-core.coords[1]);
     if(d<0.35)console.warn(`[提示] 扩展城市 ${extra.name}(${extra.id}) 距离常驻预设 ${core.name}(${core.id}) 较近 (${d.toFixed(2)}°)`);
   }
+}
+// 大洲归属（continents.js）：每个地点都必须能判定出大洲，判不出来说明坐标或窗口有问题。
+for(const place of catalog){
+  assert(continentOf(place.coords),`无法判定大洲归属 ${place.id} ${JSON.stringify(place.coords)}`);
+}
+// 这些坐标的归属是有意的设计决定，不是巧合；改 continents.js 的窗口前先确认它们仍然成立。
+const continentProbes=[
+  ['伊斯坦布尔（博斯普鲁斯以西）',[28.98,41.01],'europe'],
+  ['伊兹密尔（安纳托利亚）',[27.14,38.42],'asia'],
+  ['安塔利亚（土耳其南岸）',[30.71,36.9],'asia'],
+  ['格雷梅（卡帕多西亚）',[34.83,38.64],'asia'],
+  ['圣托里尼',[25.38,36.46],'europe'],
+  ['瓦莱塔（马耳他）',[14.51,35.9],'europe'],
+  ['突尼斯',[10.18,36.81],'africa'],
+  ['开罗',[31.24,30.04],'africa'],
+  ['特拉维夫',[34.78,32.09],'asia'],
+  ['第比利斯',[44.83,41.72],'asia'],
+  ['阿拉木图',[76.89,43.24],'asia'],
+  ['雅库茨克',[129.73,62.03],'asia'],
+  ['莫斯科',[37.62,55.76],'europe'],
+  ['圣彼得堡',[30.34,59.93],'europe'],
+  ['巴厘岛',[115.22,-8.67],'asia'],
+  ['帕劳水母湖',[134.38,7.16],'oceania'],
+  ['斐济',[178.06,-17.71],'oceania'],
+  ['夏威夷',[-155.92,19.52],'north-america'],
+  ['复活节岛',[-109.28,-27.13],'south-america'],
+  ['哥斯达黎加',[-84.7,10.46],'north-america'],
+  ['卡塔赫纳（哥伦比亚）',[-75.48,10.39],'south-america'],
+  ['路易港（毛里求斯）',[57.5,-20.16],'africa'],
+];
+for(const [name,coords,want] of continentProbes){
+  const got=continentOf(coords);
+  assert.equal(got,want,`大洲边界回归：${name} 应为 ${want}，实际 ${got}`);
 }
 for(const t of records){
   assert(slug.test(t.id) && Number.isInteger(t.year) && t.year>=1 && Number.isInteger(t.month) &&
@@ -80,3 +114,4 @@ for(const [key,entry] of Object.entries(journal)){
   }
 }
 console.log(`通过：${corePlaces.length} 个常驻地点 + ${extraPlaces.length} 个扩展城市，${records.length} 趟旅行，${Object.keys(journal).length} 份相册记录，${friendPicks.length} 份好友名片`);
+console.log('大洲：'+CONTINENTS.map(c=>`${c.name} ${catalog.filter(place=>continentOf(place.coords)===c.id).length}`).join(' / '));

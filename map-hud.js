@@ -5,6 +5,7 @@ import { partyAvatar } from './travel-gallery.js';
 import catalog from './data/destinations.json' with {type:'json'};
 import records from './data/trips.json' with {type:'json'};
 import { collectOwnerFavorites, colorForId, matchCatalogPlace } from './favorites-shared.js';
+import { CONTINENTS, continentStats } from './continents.js';
 
 const ME_KEY = 'travel-map.my-nickname';
 const PERSONA_KEY = 'travel-map.my-persona';
@@ -22,11 +23,33 @@ function groupByYear(picks) {
   return [...byYear.entries()].sort((a, b) => b[0] - a[0]);
 }
 
-export function mountMapHud(timeline, { onFocusFavorite } = {}) {
+export function mountMapHud(timeline, { homepage, onFocusFavorite } = {}) {
   const hud = document.createElement('aside');
   hud.className = 'map-hud';
   hud.setAttribute('aria-label', '旅行小队与方向');
-  hud.innerHTML = '<div class="map-party" role="group" aria-label="旅行小队"></div><svg role="img" aria-label="北方" viewBox="0 0 44 55"><text x="22" y="11" text-anchor="middle">N</text><path d="m22 16 4.2 14 13 5-13.5 3.3L21.8 51l-3.9-13.2L5 34.9l13.3-4.5Z" fill="var(--map-paper)"/><path d="m22 16 4.2 14-4.3 5-3.6-4.6Z" fill="#da6553"/></svg>';
+  // 这一处是唯一写内联 SVG 的地方：图标是常量，不拼任何数据。
+  // 手绘地球用了三条歪线和一块大陆，端点故意出头，避免画成标准正圆。
+  hud.innerHTML = `<div class="map-party" role="group" aria-label="旅行小队"></div>
+    <div class="map-marks">
+      <div class="map-jump">
+        <button class="map-jump-toggle" type="button" aria-label="按大洲看" aria-expanded="false" aria-pressed="false" aria-controls="continent-fold">
+          <svg viewBox="0 0 46 46" aria-hidden="true">
+            <path d="M21.3 3.9C12.4 4.2 4.5 12.1 4.1 21.6c-.4 9.9 6.9 18.4 16.5 19.2 10.1.9 19-6.4 19.7-16.3.8-9.8-6.5-18.5-16-19.3"/>
+            <path d="M4.7 23.1c4.7-4.2 10.1-4.3 15.2-2.8 5.7 1.7 11.6 1.3 19.6-1.5"/>
+            <path d="M20.2 4.3c-3.6 5.5-4 10.1-2.9 14.9 1.1 4.9 1.5 9.7-1.9 21.3"/>
+            <path class="jump-land" d="M27.9 12.3c2.2-.9 4.3.1 4.9 2.2.5 1.9-.4 3.7-2.2 4.5-1.4.6-2.6.3-3.4-.6"/>
+          </svg>
+        </button>
+        <div class="continent-fold" id="continent-fold" hidden>
+          <svg class="fold-curl" viewBox="0 0 24 24" aria-hidden="true"><path d="M23.4 1C16.8 1.5 9 2.1 1.2 2.6c.4 7.2 1 14 1.5 20.3C10.4 15.7 17.2 8.3 23.4 1Z"/></svg>
+          <div class="fold-body">
+            <ul class="fold-list" role="list"></ul>
+            <button class="fold-more" type="button" aria-expanded="false">+ 显示没去过的</button>
+          </div>
+        </div>
+      </div>
+      <svg class="map-compass" role="img" aria-label="北方" viewBox="0 0 44 55"><text x="22" y="11" text-anchor="middle">N</text><path d="m22 16 4.2 14 13 5-13.5 3.3L21.8 51l-3.9-13.2L5 34.9l13.3-4.5Z" fill="var(--map-paper)"/><path d="m22 16 4.2 14-4.3 5-3.6-4.6Z" fill="#da6553"/></svg>
+    </div>`;
   timeline.before(hud);
   const party = hud.querySelector('.map-party');
 
@@ -50,6 +73,122 @@ export function mountMapHud(timeline, { onFocusFavorite } = {}) {
   }
   document.addEventListener('pointerdown', handleOutside, true);
   document.addEventListener('keydown', handleOutside);
+
+  // ---------- 按大洲看 ----------
+  // 只列出真正去过的大洲：如果所有旅行都在亚洲，一打开看到六个空白会很难堪。
+  // 没去过的收在最后一行「+ 显示没去过的」后面，展开后标「—」且不可点。
+  const jump = hud.querySelector('.map-jump');
+  const jumpToggle = hud.querySelector('.map-jump-toggle');
+  const fold = hud.querySelector('.continent-fold');
+  const foldList = hud.querySelector('.fold-list');
+  const foldMore = hud.querySelector('.fold-more');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const stats = continentStats(records, {}, catalog);
+  const visitedContinents = CONTINENTS.filter(continent => (stats[continent.id]?.places ?? 0) > 0);
+  const untouchedContinents = CONTINENTS.filter(continent => continent.id !== 'antarctica' && (stats[continent.id]?.places ?? 0) === 0);
+  let foldOpen = false;
+  let showEmpty = false;
+  let foldTimer = 0;
+
+  function foldRow({ id, name, count, isEmpty = false }) {
+    const item = document.createElement('li');
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'fold-row' + (id ? '' : ' is-all');
+    row.dataset.continent = id;
+    // 高亮状态直接读 homepage 的第四个状态，避免「全部」或其他入口改了筛选后这里残留旧值。
+    if (id && id === (homepage?.continentFilter ?? null)) {
+      row.classList.add('is-active');
+      row.setAttribute('aria-current', 'true');
+    }
+    const label = document.createElement('span');
+    label.className = 'fold-name';
+    label.textContent = name;
+    const num = document.createElement('span');
+    num.className = 'fold-num' + (isEmpty ? ' is-empty' : '');
+    num.textContent = isEmpty ? '—' : String(count);
+    row.append(label, num);
+    if (isEmpty) row.disabled = true;
+    row.onclick = () => {
+      closeFold({ focusToggle: true });
+      if (!id) {
+        homepage?.overview();
+      } else {
+        homepage?.setContinent(id);
+        homepage?.focusCoords(CONTINENTS.find(continent => continent.id === id).center);
+      }
+      renderFold();
+    };
+    item.append(row);
+    return item;
+  }
+
+  // 按钮的「已筛选」状态：底部一道淡黄荧光笔痕迹 + aria-pressed。
+  // 状态只在 homepage 里，这里只负责画，不另存一份，避免不同入口退出后对不上。
+  function paintJumpState() {
+    const active = Boolean(homepage?.continentFilter);
+    jump.classList.toggle('is-filtered', active);
+    jumpToggle.setAttribute('aria-pressed', String(active));
+  }
+  function renderFold() {
+    const rows = [foldRow({ id: '', name: '全部', count: stats.all.places })];
+    for (const continent of visitedContinents) {
+      rows.push(foldRow({ id: continent.id, name: continent.name, count: stats[continent.id].places }));
+    }
+    if (showEmpty) {
+      for (const continent of untouchedContinents) rows.push(foldRow({ id: continent.id, name: continent.name, isEmpty: true }));
+    }
+    foldList.replaceChildren(...rows);
+    foldMore.hidden = untouchedContinents.length === 0;
+    foldMore.textContent = showEmpty ? '− 收起没去过的' : '+ 显示没去过的';
+    foldMore.setAttribute('aria-expanded', String(showEmpty));
+    paintJumpState();
+  }
+
+  function openFold() {
+    if (foldOpen) return;
+    foldOpen = true;
+    clearTimeout(foldTimer);
+    fold.hidden = false;
+    // 先按初始位置完成一次布局，再加 is-open，否则 320ms 的过渡不会触发。
+    fold.getBoundingClientRect();
+    fold.classList.add('is-open');
+    jumpToggle.setAttribute('aria-expanded', 'true');
+  }
+
+  function closeFold({ focusToggle = false } = {}) {
+    if (!foldOpen) return;
+    foldOpen = false;
+    fold.classList.remove('is-open');
+    jumpToggle.setAttribute('aria-expanded', 'false');
+    const hide = () => { if (!foldOpen) fold.hidden = true; };
+    if (reducedMotion.matches) hide();
+    else { clearTimeout(foldTimer); foldTimer = setTimeout(hide, 320); }
+    if (focusToggle) jumpToggle.focus({ preventScroll: true });
+  }
+
+  jumpToggle.onclick = () => (foldOpen ? closeFold() : openFold());
+  foldMore.onclick = () => {
+    showEmpty = !showEmpty;
+    renderFold();
+    foldMore.focus({ preventScroll: true });
+  };
+  function handleFoldOutside(event) {
+    if (!foldOpen) return;
+    if (event.type === 'keydown') {
+      if (event.key !== 'Escape') return;
+      event.stopPropagation();
+      closeFold({ focusToggle: true });
+      return;
+    }
+    if (jump.contains(event.target)) return;
+    closeFold();
+  }
+  document.addEventListener('pointerdown', handleFoldOutside, true);
+  document.addEventListener('keydown', handleFoldOutside);
+  window.addEventListener('travel-continent-changed', paintJumpState);
+  renderFold();
+  paintJumpState();
 
   function buildFavoritesSection(person) {
     const grouped = groupByYear(person.favorites ?? []);
