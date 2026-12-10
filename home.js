@@ -8,6 +8,7 @@ import { wishPlaces } from './places.js';
 import { readWishStyle, readReplaySizes, readReplayPositions, wishItemKey } from './layout-data.js';
 import { flightProgress, travelCameraMs, currentVisit, monthVisits, tripDuration, placeStart, replayPlace, replayFocus } from './ufo-replay.js';
 import { labelSize, placeLabel, places, trips, tripName, replayStops } from './places.js';
+import { continentOf } from './continents.js';
 
 const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 const rad = Math.PI / 180;
@@ -32,6 +33,13 @@ export function mountHome(canvas, view, home, draw, radius, centerY, shuttle, pa
   let elapsed = 0, lastTick = 0, replayFrame = 0, replayRequest = 0;
   let monthHighlighted = false;
   let playbackVisible = false, finished = false;
+  // 第四个独立状态：按大洲筛选。和 monthHighlighted / transientHighlight / playbackVisible 互不覆盖。
+  // continentFilter 是当前选中的大洲 id；continentFilterIds 是该洲包含的地点 id；
+  // continentDim 是 0→1 的过渡进度，用来给其他洲的贴纸和标签降透明度（不是隐藏）。
+  let continentFilter = null;
+  let continentFilterIds = null;
+  let continentDim = 0, continentDimFrom = 0, continentDimStart = 0, continentDimTarget = 0;
+  const CONTINENT_DIM = 0.25; // 其他洲保留的不透明度
   const timeline = document.querySelector('#timeline');
   const yearPicker=document.querySelector('#travel-year');
   const years=[...new Set(trips.map(trip=>trip.year))].sort((a,b)=>b-a);
@@ -289,12 +297,48 @@ export function mountHome(canvas, view, home, draw, radius, centerY, shuttle, pa
     play.setAttribute('aria-label','播放旅行');
     if (replayAlbum && playbackVisible) {syncAlbumMode();paintReplay();}
   }
+  // geoInterpolate 沿大圆插值是对的，但它输出的经度会被归一到 [-180, 180]。
+  // 地球又是按经度硬旋转的（globe.rotate([-view.longitude, -view.latitude])），
+  // 所以插值序列一旦跨过 ±180，view.longitude 就会从 179.9 直接跳到 -179.9，
+  // 视觉上等于整颗地球反向转一整圈。实测东京(139.7E) → 旧金山(122.4W)：
+  // 大圆角距只有 74.4°，但插值经度跨度 358.9°，动画会绕远路。
+  // 修法是在动画帧里把经度展开到上一帧的邻域，保证旋转连续；
+  // 注意不能只把目标经度规范化后传进 geoInterpolate —— 它在内部仍会绕回 ±180（实测无效）。
+  function nearLongitude(from, lon) {
+    let delta = (lon - from) % 360;
+    if (delta > 180) delta -= 360;
+    if (delta < -180) delta += 360;
+    return from + delta;
+  }
   function flyTo(coords, zoom, panX, panY, duration) {
     deferSpin();
     const route = geoInterpolate([view.longitude, view.latitude], coords);
     flight = { route, coords, from: view.zoom, zoom, panX: view.panX, panY: view.panY,
       endX: panX, endY: panY, start: performance.now(),
       duration: reduced.matches ? 0 : duration ?? 480 + Math.min(route.distance, 2) * 200 };
+    redraw();
+  }
+  // 其他大洲的贴纸与标签降到 25% 不透明度（不是隐藏），320ms 内插值；reduced-motion 直接落位。
+  // 只有 continentFilter 为真时才参与计算，未筛选时恒为 1，不影响原有渲染路径。
+  function continentAlpha(placeId) {
+    if (!continentFilter) return 1;
+    if (continentFilterIds && continentFilterIds.has(placeId)) return 1;
+    return 1 - (1 - CONTINENT_DIM) * continentDim;
+  }
+  function setContinent(filterId) {
+    const next = filterId || null;
+    if (next === continentFilter) return;
+    // 正在回放时先收掉回放，避免镜头跟着飞碟跑。
+    if (next && (playing || playbackVisible)) endReplay(false);
+    continentFilter = next;
+    continentFilterIds = next
+      ? new Set(Object.keys(places).filter(id => continentOf(places[id].coords) === next))
+      : null;
+    continentDimFrom = continentDim;
+    continentDimTarget = next ? 1 : 0;
+    continentDimStart = 0; // 0 表示等下一帧用 rAF 的时间戳起算
+    if (reduced.matches) continentDim = continentDimTarget;
+    window.dispatchEvent(new CustomEvent('travel-continent-changed', { detail: { id: continentFilter } }));
     redraw();
   }
   function select(index, start = 0) {
@@ -448,10 +492,25 @@ export function mountHome(canvas, view, home, draw, radius, centerY, shuttle, pa
     const dt = clamp(now - lastFrame, 1, 50);
     lastFrame = now;
     let more = false;
+    if (continentDim !== continentDimTarget) {
+      if (!continentDimStart) continentDimStart = now;
+      const progress = reduced.matches ? 1 : clamp((now - continentDimStart) / 320, 0, 1);
+      const eased = progress * progress * (3 - 2 * progress);
+      continentDim = continentDimFrom + (continentDimTarget - continentDimFrom) * eased;
+      if (progress >= 1) continentDim = continentDimTarget;
+      more = true;
+    }
     if (flight) {
       const t = flight.duration && !reduced.matches ? clamp((now-flight.start)/flight.duration,0,1) : 1;
       const ease = t*t*t*(10+t*(-15+6*t));
-      [view.longitude,view.latitude] = t === 1 ? flight.coords : flight.route(ease);
+      if (t === 1) {
+        // 终点直接落到目标坐标：237.6 与 -122.4 的旋转矩阵相同，视觉上不会跳。
+        [view.longitude,view.latitude] = flight.coords;
+      } else {
+        const [lon,lat] = flight.route(ease);
+        view.longitude = nearLongitude(view.longitude, lon);
+        view.latitude = lat;
+      }
       view.panX = flight.panX + (flight.endX-flight.panX)*ease;
       view.panY = flight.panY + (flight.endY-flight.panY)*ease;
       view.zoom = zoomTarget = flight.from + (flight.zoom-flight.from)*ease;
@@ -702,6 +761,7 @@ export function mountHome(canvas, view, home, draw, radius, centerY, shuttle, pa
     stopMotion();
     if (e.key==='Home') {
       monthHighlighted = false;
+      setContinent(null);
       flyTo([home.longitude,home.latitude],home.zoom,0,0,320);
     } else if (['+','=','-'].includes(e.key)) {
       nudgeZoom(previousZoom, e.key==='-' ? .8 : 1.25);
@@ -767,7 +827,9 @@ export function mountHome(canvas, view, home, draw, radius, centerY, shuttle, pa
       const [pinX,pinY,horizonAlpha] = pin;
       const opacity = wish === selectedWish?.wish ? 1 : wishStyle.opacityPercent / 100;
       if (opacity === 0) continue;
-      ctx.globalAlpha = horizonAlpha * opacity * wishOpacity;
+      const dim = continentAlpha(wish.id);
+      if (dim <= 0.01) continue;
+      ctx.globalAlpha = horizonAlpha * opacity * wishOpacity * dim;
       // Fixed offsets within a city; Canvas clips only the pixels outside the viewport.
       wish.items.forEach((item,index) => {
         const image = wishImages.get(item.art);
@@ -823,7 +885,7 @@ export function mountHome(canvas, view, home, draw, radius, centerY, shuttle, pa
       const {id,pin,x,y,scale,side,dy,half,text}=label;
       if (pin[2]>.12) hits.push({id,x:pin[0],y:pin[1]});
       if (id === coveredLabel) continue;
-      let alpha = pin[2] * (.42 + .58*focus[id]);
+      let alpha = pin[2] * (.42 + .58*focus[id]) * continentAlpha(id);
       if(shuttleFrame?.flying && shuttleFrame.ship){
         const {x:sx,y:sy,pixel}=shuttleFrame.ship;
         const distance=Math.hypot(Math.max(label.l-sx,0,sx-label.r),Math.max(label.t-sy,0,sy-label.b));
@@ -996,6 +1058,8 @@ export function mountHome(canvas, view, home, draw, radius, centerY, shuttle, pa
     coverLabel(id) { coveredLabel = id; deferSpin(); redraw(); },
     setOpenDetail(handler) { openDetail = handler; },
     focusWish, setWishPickHandler(handler) { wishPicked = handler; },
+    setContinent,
+    get continentFilter() { return continentFilter; },
     setTransientHighlight, clearTransientHighlight,
     wishStyle, redraw, layoutStops, paintStops, paintWishes, focusPlace, focusCoords,
     get focusedPlaces() { return playbackVisible || monthHighlighted ? replayFocus(selected,elapsed) : null; },
@@ -1003,6 +1067,7 @@ export function mountHome(canvas, view, home, draw, radius, centerY, shuttle, pa
     overview() {
       monthHighlighted = false;
       transientHighlight = null;
+      setContinent(null);
       stopMotion();
       flyTo([home.longitude,home.latitude],home.zoom,0,0,320);
     },

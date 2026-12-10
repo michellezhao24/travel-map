@@ -89,10 +89,88 @@ canvas.pointer-focus:focus { outline: none }
   background:#fff4f1;border:1px solid #c94a3d;color:#c94a3d;
   font-style:normal;font-size:9px;line-height:1;
 }
-.map-hud svg { width:clamp(24px,6vw,34px);height:auto; }
-.map-hud svg path { stroke:currentColor;stroke-width:1.35;stroke-linejoin:round; }
-.map-hud svg text { fill:currentColor;font:italic 12px sans-serif; }
+.map-marks { display:flex;align-items:flex-start;gap:clamp(2px,1vw,8px); }
+.map-compass { width:clamp(24px,6vw,34px);height:auto; }
+.map-compass path { stroke:currentColor;stroke-width:1.35;stroke-linejoin:round; }
+.map-compass text { fill:currentColor;font:italic 12px sans-serif; }
 .experiment-editor-link:not([hidden]) ~ .map-hud .map-party { margin-top:38px; }
+
+/* ---------- 按大洲看：手绘地球按钮 + 折页 ---------- */
+.map-jump { position:relative;pointer-events:auto }
+.map-jump-toggle {
+  position:relative;display:grid;place-items:center;width:44px;height:44px;margin:-6px 0 0;padding:0;
+  border:0;background:none;color:#34332c;cursor:pointer;border-radius:12px;
+}
+.map-jump-toggle svg { width:36px;height:36px;overflow:visible }
+.map-jump-toggle path { fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round }
+.map-jump-toggle .jump-land { stroke-width:1.2;opacity:.7 }
+.map-jump-toggle:focus-visible { outline:1px dashed currentColor;outline-offset:1px }
+.map-jump-toggle[aria-expanded="true"] svg { transform:rotate(-5deg) }
+/* 已筛选：图标底下压一道淡黄荧光笔，和菜单里"当前洲"的黄笔同一套语言 */
+.map-jump-toggle::after {
+  content:"";position:absolute;left:50%;bottom:3px;width:26px;height:5px;margin-left:-13px;
+  border-radius:60% 40% 55% 45% / 100% 100% 100% 100%;
+  background:#f4de8d;opacity:0;transform:rotate(-1.2deg);
+  transition:opacity .2s ease;
+}
+.map-jump.is-filtered .map-jump-toggle::after { opacity:.95 }
+
+.continent-fold {
+  position:absolute;top:44px;right:-8px;width:214px;z-index:5;
+  background:var(--map-paper);color:#35332c;
+  border:1.3px solid #383730;
+  border-radius:4px 8px 5px 9px / 8px 5px 9px 4px;
+  box-shadow:1px 3px 0 -1px rgba(56,55,48,.07),0 14px 22px -16px rgba(56,55,48,.45);
+  opacity:0;transform:translateY(-6px) rotate(-.45deg);transform-origin:86% 0;
+  transition:opacity .32s cubic-bezier(.22,1,.55,1),transform .32s cubic-bezier(.22,1,.55,1);
+}
+.continent-fold.is-open { opacity:1;transform:translateY(0) rotate(-.45deg) }
+.continent-fold::before {
+  content:"";position:absolute;inset:2.6px;pointer-events:none;
+  border:1px solid rgba(56,55,48,.16);border-radius:3px 6px 4px 7px / 6px 4px 7px 3px;
+}
+.continent-fold::after {
+  content:"";position:absolute;left:1px;right:1px;top:1px;height:7px;pointer-events:none;
+  border-bottom:1px solid rgba(56,55,48,.13);border-radius:4px 7px 0 0;
+  background:linear-gradient(#f6f1e1,rgba(246,241,225,0));
+}
+.fold-curl { position:absolute;top:-1px;right:-1px;width:24px;height:24px }
+.fold-curl path { fill:#f3edda;stroke:#c9c2ab;stroke-width:.9 }
+.fold-body { position:relative;padding:9px 0 12px }
+.fold-list { list-style:none;margin:0;padding:0;max-height:min(46vh,300px);overflow-y:auto }
+.fold-row {
+  display:flex;align-items:baseline;gap:8px;width:100%;padding:6px 13px;
+  border:0;background:none;font:inherit;font-size:13px;color:inherit;text-align:left;cursor:pointer;
+}
+.fold-row.is-all {
+  position:sticky;top:0;z-index:2;background:var(--map-paper);
+  font-weight:600;font-size:14px;padding-bottom:7px;
+}
+.fold-row.is-all::after {
+  content:"";position:absolute;left:11px;right:11px;bottom:1px;height:1px;
+  background:rgba(56,55,48,.4);transform:rotate(-.25deg);
+}
+.fold-name { position:relative;z-index:1 }
+.fold-name::before {
+  content:"";position:absolute;left:-2px;right:-3px;bottom:0;height:6px;z-index:-1;
+  border-radius:60% 40% 55% 45% / 100% 100% 100% 100%;
+  background:#f4de8d;opacity:0;transform:rotate(-.6deg);
+}
+.fold-row:not(:disabled):hover .fold-name::before,
+.fold-row:not(:disabled):focus-visible .fold-name::before { opacity:.9 }
+.fold-row:disabled { color:#b3b0a1;cursor:default }
+.fold-row.is-active .fold-name { font-weight:600 }
+.fold-row.is-active .fold-name::before { opacity:.9 }
+.fold-num { margin-left:auto;font-size:12px;color:#5d5c52;font-variant-numeric:tabular-nums }
+.fold-num.is-empty { color:#b3b0a1 }
+.fold-more {
+  display:block;width:100%;margin-top:2px;padding:7px 13px 0;
+  border:0;border-top:1px dashed rgba(56,55,48,.18);background:none;
+  font:inherit;font-size:10.5px;color:#8d8b7b;text-align:left;cursor:pointer;
+}
+.fold-more:hover { color:#6f6d5f }
+@media (max-width:520px) { .continent-fold { width:190px;right:-10px;top:70px } }
+@media (prefers-reduced-motion: reduce) { .continent-fold { transition:none } .map-jump-toggle::after { transition:none } }
 
 .party-profile { position:relative;pointer-events:auto }
 .party-profile > summary { display:grid;cursor:pointer;list-style:none;border-radius:7px }
