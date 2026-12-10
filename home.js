@@ -380,6 +380,13 @@ export function mountHome(canvas, view, home, draw, radius, centerY, shuttle, pa
     monthHighlighted=true;
     select(index,visit.start);
   }
+  function openVisit(recordId,placeId) {
+    const index = trips.findIndex(month => month.entries.some(record => record.id === recordId));
+    const visit = monthVisits(index)?.find(stop => stop.recordId === recordId && stop.placeId === placeId);
+    if (!visit || !replayAlbum) return;
+    if (continentFilter && continentFilter !== continentOf(places[placeId].coords)) setContinent(null);
+    browseStation(index,visit);
+  }
   function browsePlace(id) {
     const here=currentVisit(selected,elapsed);
     if(here?.placeId===id){browseStation(selected,here);return;}
@@ -1057,6 +1064,7 @@ export function mountHome(canvas, view, home, draw, radius, centerY, shuttle, pa
   return {
     coverLabel(id) { coveredLabel = id; deferSpin(); redraw(); },
     setOpenDetail(handler) { openDetail = handler; },
+    openVisit,
     focusWish, setWishPickHandler(handler) { wishPicked = handler; },
     setContinent,
     get continentFilter() { return continentFilter; },

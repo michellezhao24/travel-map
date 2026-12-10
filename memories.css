@@ -35,6 +35,22 @@
 .memo-close:hover { background: var(--wash) }
 .memo-panel { flex: 1; overflow: auto; padding: 16px 22px 24px }
 
+.memo-filters {
+  display: flex; flex-wrap: wrap; align-items: end; gap: 8px;
+  min-inline-size: 0; margin: 0 0 12px; padding: 0; border: 0;
+}
+.memo-filters[hidden], .memo-summary[hidden] { display: none }
+.memo-filters label { display: grid; gap: 4px; font-size: 12px; color: var(--muted) }
+.memo-filters .memo-search { flex: 1 1 170px; min-width: 0; font-weight: 600; color: var(--ink) }
+.memo-filters select, .memo-filters input, .memo-reset {
+  min-height: 36px; padding: 5px 9px; border: 1px solid var(--line); border-radius: 9px 11px 8px 10px;
+  background: var(--paper); color: var(--ink); font: inherit; font-size: 13px;
+}
+.memo-filters input { width: 100%; box-sizing: border-box; font-weight: 400 }
+.memo-reset { cursor: pointer }
+.memo-reset:not(:disabled):hover { background: var(--yellow) }
+.memo-reset:disabled { color: var(--muted); opacity: .55; cursor: default }
+
 .memo-summary { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0 0 6px; padding: 12px 14px; border-radius: 12px; background: var(--wash); font-size: 13px; color: var(--muted) }
 .memo-summary b { margin-right: 3px; color: var(--ink); font-size: 20px; font-weight: 600 }
 .memo-year { margin: 20px 0 8px; font-size: 15px; font-weight: 600 }
@@ -53,6 +69,13 @@
 .memo-route li { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 500 }
 .memo-route li + li::before { content: '→'; margin-right: 2px; color: var(--muted); font-weight: 400 }
 .memo-route img { width: 30px; height: 30px; object-fit: contain }
+.memo-stop {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 34px; padding: 1px 4px;
+  border: 0; border-radius: 8px 10px 7px 9px; background: transparent; color: inherit;
+  font: inherit; text-align: left; cursor: pointer;
+}
+.memo-stop span { text-decoration: underline dotted var(--line); text-underline-offset: 3px }
+.memo-stop:hover, .memo-stop:focus-visible, .memo-stop.is-match { background: var(--yellow) }
 .memo-note { margin: 0; color: #4a4b43; font-size: 13px; line-height: 1.55 }
 .memo-people { display: flex; gap: 4px }
 .memo-avatar {
@@ -88,6 +111,7 @@
 #memories .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
 
 @media (max-width: 520px) {
+  .memo-filters .memo-search { flex-basis: 100% }
   .memo-card { flex-direction: column; gap: 6px }
   .memo-date { display: flex; gap: 6px; align-items: baseline; width: auto; text-align: left }
   .memo-photos img, .memo-more { width: 60px; height: 60px }
