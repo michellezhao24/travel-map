@@ -39,6 +39,7 @@ npm run dev      # 启动本机地图
 | [`AGENTS.md`](AGENTS.md) / [`CLAUDE.md`](CLAUDE.md) | 给 AI 编程助手的强制阅读宪章与防跑偏红线 |
 | [`docs/PROJECT_CONTEXT.md`](docs/PROJECT_CONTEXT.md) | 产品定位、角色与保存机制、架构与数据契约、关键取舍及历次迭代总览 |
 | [`docs/ITERATION_2_DESIGN.md`](docs/ITERATION_2_DESIGN.md) | 二版迭代详细设计与数据协议（后续三、四版请依次新增 `ITERATION_3_DESIGN.md`、`ITERATION_4_DESIGN.md`） |
+| [`docs/ITERATION_4_DESIGN.md`](docs/ITERATION_4_DESIGN.md) | 四版回忆筛选、统计与相册定位的设计及演示步骤 |
 | [`docs/EXTRA_CITIES.md`](docs/EXTRA_CITIES.md) | 357 个城市级默认隐藏预设按国家/地区清单 |
 
 ## 数据放在哪
@@ -87,8 +88,17 @@ npm run dev      # 启动本机地图
 | `home.js` 的 `flyTo` | 修跨太平洋绕整圈：动画帧内展开经度（东京→旧金山实测经度总行程 456° → 98°，单帧最大跳变 358.9° → 1.1°；不跨洋航线不变） |
 | `scripts/check-data.mjs` | 每个地点必须判定出大洲，并新增 22 个边界探针（伊斯坦布尔、安塔利亚、马耳他、突尼斯、特拉维夫、帕劳、夏威夷、复活节岛…） |
 
-### V4（四版迭代，待后续组员补充）
-- 请保留以上 V1、V2、V3 记录，在 `docs/ITERATION_4_DESIGN.md` 记录设计，并在此按同样格式补充 V4 改动。
+### V4（四版迭代，已完成，详见 [设计说明](docs/ITERATION_4_DESIGN.md)）
+
+V4 把 V3 的大洲视角接到旅行回忆。打开「回忆 → 我的旅行」即可搜索或筛选行程，点卡片上的站点名可直接打开当次到访的相册。本机版和导出的离线地图都支持这些浏览功能。
+
+| 文件 | 功能 |
+| --- | --- |
+| `memories.js/.css` | 「回忆 → 我的旅行」增加年份、大洲组合筛选，支持一键清除和无结果提示 |
+| `continents.js` & `memories.js` | 四项统计随筛选刷新，地点和国家地区去重，照片按命中的站点计数 |
+| `map-hud.js` & `home.css` & `preview.js` | 大洲折页新增「看本洲回忆」入口，直接打开对应的大洲筛选结果 |
+| `places.js` & `memories.js` & `trip-recorder.js` | 「我的旅行」顶部新增「搜索旅行」，支持地点名、国家和地区名、已有拼音别名，复用「记录旅行」的关键词规则 |
+| `home.js` & `memories.js/.css` | 点旅行卡片中的站点打开当次到访相册，支持同月多趟和同一地点重复到访 |
 
 ## 一起改的方式（接力 Checklist）
 
