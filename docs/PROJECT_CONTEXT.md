@@ -35,8 +35,9 @@
 | :--- | :--- |
 | 根目录 `*.js` / `*.css` / `index.html` | 全部前端交互逻辑与手绘风界面（3D 地球、UFO 回放、相册气泡、编辑器、记录旅行、回忆面板、好友足迹、年度挚爱名片等） |
 | `journal-server.js` | Vite 本机开发插件，提供 `/api/trips`、`/api/travel-journal/*`、`/api/friend-picks` 等原子读写接口 |
+| `continents.js` | 第三版新增：按坐标判定大洲（`continentOf`）与每洲四项统计（`continentStats`），不维护国家映射表 |
 | `portable-build.js` / `portable-map.js` | 单文件 HTML 打包（将 JS/CSS/数据/Base64 图片/相册内联进 `<script id="travel-state">`）与离线二次保存 |
-| `data/destinations.json` | 地点目录：原版 79 个常驻全球地标 + 二版扩展的 ~200 个城市级默认隐藏预设（`tier: "extra"`） |
+| `data/destinations.json` | 地点目录：原版 79 个常驻全球地标 + 二版扩展的 357 个城市级默认隐藏预设（`tier: "extra"`） |
 | `data/trips.json` | 主人的旅行记录（年份、月份、地点 ID 顺序） |
 | `data/friends.json` | 第一版引入的预设好友名单、头像与人设 |
 | `data/friend-picks.json` | 二版新增的导入好友「年度挚爱」数据（仓库默认提交空数组 `[]`，避免泄露个人好友数据） |
@@ -72,7 +73,14 @@
   2. 扩充 ~200 个城市级默认隐藏预设（`tier: "extra"` + 拼音搜索 + `check-data.mjs` 校验升级）
   3. 「年度挚爱」系统（气泡爱心、每年 ≤3 个且支持原子一键替换、≤50 字理由）+ 纯文本名片导入导出 + 左上角点击固定展开卡片 & 地球仪瞬时高亮联动
 
+### Iteration 3（第三版，分支 `v3/continent-jump`）
+- **核心贡献**：给地图加一个「按大洲看」的视角——右上角手绘地球按钮 → 折页列出去过的大洲（带地点数）→ 选中后地球转向该洲中心、其他大洲的贴纸与标签淡出到 25%；「全部」恢复。同时修掉跨太平洋飞行会绕整圈的 bug（东京→旧金山实测经度总行程 456° → 98°）。
+- **主要模块**：`continents.js`（坐标判大洲 + 每洲四项统计）、`map-hud.js`（手绘按钮与折页）、`home.js`（第四个独立筛选状态 + 经度连续性）、`home.css`（手绘折页样式）、`scripts/check-data.mjs`（大洲判定 + 22 个边界探针）。
+- **设计取舍**：不做国家映射表、不记忆选中大洲、不加日精度、不做主页统计联动与时间轴淡出——理由见 [ITERATION_3_DESIGN.md](ITERATION_3_DESIGN.md) §6。
+
 ### 留给下一位组员的清晰扩展接口
 - **美术扩展**：如需为高频 `extra` 城市补充手绘贴纸，参照 `.agents/skills/travel-map/references/sticker-prompts.md` 生成透明白边 WebP 放入 `public/wishes/` 并在对应 `destinations.json` 条目填入 `items` 即可自动生效。
 - **EXIF 辅助归站 / AI 增强**：Commit 1 已打通暂存上传管线，后续可平滑在前置阶段加入客户端 EXIF GPS 自动推荐站点或 VLM 照片图注生成。
 - **云端同步**：若后续版本升级为线上部署，仅需将 `journal-server.js` 中的 REST 接口对接至后端存储，前端数据结构与共享校验器（`favorites-shared.js`）均可直接复用。
+- **大洲统计面板**：`continents.js` 的 `continentStats()` 已经算好「趟数 / 地点数 / 国家地区数 / 照片数」，V4 想做大洲维度统计不必重写口径。
+- **筛选叠加**：大洲筛选目前是独立一维，没有和年份下拉组合；若要支持「2024 年的欧洲」，在 `home.js` 的第四个状态下再叠加年份条件即可，渲染侧已经按地点取 alpha。
